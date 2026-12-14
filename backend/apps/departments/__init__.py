@@ -1,0 +1,1 @@
+"""Departments & Designations application package."""
