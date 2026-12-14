@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
 from django.db import OperationalError
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -165,3 +166,20 @@ class TestRBACPermissions:
         assert perm.has_object_permission(SimpleNamespace(user=emp_user), None, owned_obj) is True
         assert perm.has_object_permission(SimpleNamespace(user=other_user), None, owned_obj) is False
         assert perm.has_object_permission(SimpleNamespace(user=hr_user), None, owned_obj) is True
+
+
+@pytest.mark.django_db
+class TestHealthCheckLiveDatabase:
+    """Database-dependent verification of GET /api/v1/health/ against live PostgreSQL."""
+
+    def test_health_check_returns_200_with_live_database(self) -> None:
+        client = APIClient()
+        response = client.get("/api/v1/health/")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == {
+            "status": "healthy",
+            "service": "Smart HR & Employee Management API",
+            "version": "v1",
+            "database": "connected",
+        }

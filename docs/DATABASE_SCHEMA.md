@@ -2,7 +2,7 @@
 
 ## 1. Database Engine & Conventions
 
-- **Database Engine:** PostgreSQL (`django.db.backends.postgresql` via `psycopg`)
+- **Database Engine:** Supabase PostgreSQL (`django.db.backends.postgresql` via `psycopg` with SSL enabled)
 - **Primary Key Strategy:** `BIGINT` auto-incrementing surrogate keys (`BigAutoField`)
 - **Timestamps:** Every domain table inherits `created_at` (`TIMESTAMPTZ`, auto-populated on insert) and `updated_at` (`TIMESTAMPTZ`, auto-updated on save) from `apps.core.models.TimeStampedModel`.
 - **Naming Convention:** Standard Django `<app_label>_<model_name>` table naming.

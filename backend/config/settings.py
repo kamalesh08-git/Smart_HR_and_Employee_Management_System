@@ -105,11 +105,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# PostgreSQL is the primary database. No SQLite fallback is used.
+# PostgreSQL is the primary database (Supabase PostgreSQL / standard PostgreSQL).
+# No SQLite fallback is used.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME", "smart_hr_db"),
+        "NAME": os.getenv("DB_NAME", "postgres"),
         "USER": os.getenv("DB_USER", "postgres"),
         "PASSWORD": os.getenv("DB_PASSWORD", ""),
         "HOST": os.getenv("DB_HOST", "localhost"),
@@ -117,6 +118,7 @@ DATABASES = {
         "CONN_MAX_AGE": 60,
         "OPTIONS": {
             "connect_timeout": 5,
+            "sslmode": os.getenv("DB_SSLMODE", "prefer"),
         },
     }
 }

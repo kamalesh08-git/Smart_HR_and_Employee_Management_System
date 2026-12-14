@@ -29,7 +29,7 @@
 
 - **Runtime:** Python 3.13.7 (3.11+ required); virtual environment at `backend/.venv/`
 - **Framework:** Django 5.2.20 + Django REST Framework 3.18.3
-- **Database:** PostgreSQL (`django.db.backends.postgresql` via `psycopg` 3.3.10 — NO SQLite fallback)
+- **Database:** Supabase PostgreSQL (`django.db.backends.postgresql` via `psycopg` 3.3.10 with `DB_SSLMODE=require` — NO SQLite fallback)
 - **Authentication:** `djangorestframework-simplejwt` 5.5.1 (JWT Bearer tokens)
 - **CORS:** `django-cors-headers` 4.9.0 (env-driven `CORS_ALLOWED_ORIGINS`)
 - **API Docs:** `drf-spectacular` 0.30.0 (`/api/schema/`, `/api/docs/`)

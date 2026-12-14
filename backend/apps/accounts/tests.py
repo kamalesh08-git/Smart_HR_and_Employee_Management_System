@@ -3,6 +3,7 @@
 import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError
 
 from apps.accounts.models import User
 
@@ -56,3 +57,47 @@ class TestCustomUserModel:
 
         with pytest.raises(ValueError, match="must have a password"):
             User.objects.create_superuser(email="admin@example.com", password=None)
+
+
+@pytest.mark.django_db
+class TestCustomUserDatabase:
+    """Database-dependent tests verifying custom User persistence on PostgreSQL."""
+
+    def test_create_user_persists_normalized_email_and_hashed_password(self) -> None:
+        user = User.objects.create_user(
+            email="  Employee.One@Example.COM ",
+            password="StrongPassword123!",
+            first_name="Employee",
+            last_name="One",
+            role=User.Role.HR_MANAGER,
+        )
+
+        fetched = User.objects.get(pk=user.pk)
+        assert fetched.email == "employee.one@example.com"
+        assert fetched.role == User.Role.HR_MANAGER
+        assert fetched.is_active is True
+        assert fetched.is_staff is False
+        assert fetched.check_password("StrongPassword123!") is True
+
+    def test_create_superuser_persists_admin_role(self) -> None:
+        admin = User.objects.create_superuser(
+            email="admin@example.com",
+            password="AdminPassword123!",
+            first_name="Kamalesh",
+            last_name="S",
+        )
+
+        assert admin.role == User.Role.ADMIN
+        assert admin.is_staff is True
+        assert admin.is_superuser is True
+
+    def test_duplicate_email_raises_integrity_error(self) -> None:
+        User.objects.create_user(
+            email="dup@example.com",
+            password="StrongPassword123!",
+        )
+        with pytest.raises(IntegrityError):
+            User.objects.create(
+                email="dup@example.com",
+                password="StrongPassword123!",
+            )
