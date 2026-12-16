@@ -1,15 +1,25 @@
-
 import React, { useState } from "react";
 import "./App.css";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
   const [activeTab, setActiveTab] = useState("signin");
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const handleSubmit = (e) => {
-    e.preventDefault();
-    alert("Please connect your backend for authentication!");
+   e.preventDefault();
+
+  if (activeTab === "signin") {
+    setIsLoggedIn(true);
+  } else {
+    alert("Account created! Backend integration is required.");
+  }
   };
+
+  if (isLoggedIn) {
+     return <Dashboard />;
+}
 
   return (
     <div className="page">
