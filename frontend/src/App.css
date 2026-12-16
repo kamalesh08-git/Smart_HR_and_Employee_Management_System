@@ -233,28 +233,54 @@
 
 /* RESPONSIVE */
 
+
+/* RESPONSIVE */
+
 @media (max-width: 850px) {
   .login-container {
     max-width: 500px;
+    flex-direction: column;
   }
 
   .login-section {
     width: 100%;
-    padding: 50px 35px;
+    padding: 40px 30px;
   }
 
   .info-section {
-    display: none;
+    width: auto;
+    margin: 0 18px 18px;
+    padding: 30px 20px;
+    display: flex;
+  }
+
+  .illustration {
+    width: 100%;
+    max-width: 300px;
+    margin-top: 20px;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .page {
     padding: 12px;
+    align-items: flex-start;
+  }
+
+  .login-container {
+    min-height: auto;
   }
 
   .login-section {
-    padding: 40px 22px;
+    padding: 30px 22px;
+  }
+
+  .info-section {
+    padding: 25px 15px;
+  }
+
+  .info-section h2 {
+    font-size: 21px;
   }
 
   .options {
