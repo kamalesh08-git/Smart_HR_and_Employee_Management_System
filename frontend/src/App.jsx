@@ -1,27 +1,36 @@
 import React, { useState } from "react";
 import "./App.css";
-import Dashboard from "./pages/Dashboard";
+import Dashboard from "./pages/dashboard";
+import RoleDashboard from "./components/RoleDashboard";
 
 function App() {
-  const [activeTab, setActiveTab] = useState("signin");
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+const [showPassword, setShowPassword] = useState(false);
+const [isLoggedIn, setIsLoggedIn] = useState(false);
+const [selectedRole, setSelectedRole] = useState("Admin");
 
-  const handleSubmit = (e) => {
-   e.preventDefault();
+const handleSubmit = (e) => {
+  e.preventDefault();
+  setIsLoggedIn(true);
+};
 
-  if (activeTab === "signin") {
-    setIsLoggedIn(true);
-  } else {
-    alert("Account created! Backend integration is required.");
-  }
-  };
-
-  if (isLoggedIn) {
-     return <Dashboard />;
-}
-
+if (isLoggedIn) {
   return (
+    <>
+      <select
+        value={selectedRole}
+        onChange={(e) => setSelectedRole(e.target.value)}
+        style={{ position: "fixed", top: 10, right: 10, zIndex: 1000 }}
+      >
+        <option value="Admin">Admin</option>
+        <option value="HR Manager">HR Manager</option>
+        <option value="Employee">Employee</option>
+      </select>
+
+      <RoleDashboard role={selectedRole} />
+    </>
+  );
+}
+return (
     <div className="page">
       <div className="login-container">
 
@@ -34,34 +43,10 @@ function App() {
 
           <h1>Welcome to QVETO Technologies</h1>
 
-          <div className="tabs">
-            <button
-              className={activeTab === "signin" ? "active" : ""}
-              onClick={() => setActiveTab("signin")}
-            >
-              Sign In
-            </button>
-
-            <button
-              className={activeTab === "signup" ? "active" : ""}
-              onClick={() => setActiveTab("signup")}
-            >
-              Sign Up
-            </button>
-          </div>
 
           <form onSubmit={handleSubmit}>
 
-            {activeTab === "signup" && (
-              <div className="form-group">
-                <label>Full Name</label>
-                <input
-                  type="text"
-                  placeholder="Full Name"
-                  required
-                />
-              </div>
-            )}
+            
 
             <div className="form-group">
               <label>Email</label>
@@ -88,24 +73,9 @@ function App() {
               </div>
             </div>
 
-            {activeTab === "signin" && (
-              <div className="options">
-                <label className="remember">
-                  <input type="checkbox" />
-                  Remember me
-                </label>
-
-                <a href="#forgot" onClick={(e) => {
-                  e.preventDefault();
-                  alert("Connect your password reset feature.");
-                }}>
-                  Forgot your password?
-                </a>
-              </div>
-            )}
 
             <button className="login-btn" type="submit">
-              {activeTab === "signin" ? "Log in" : "Create Account"}
+               Log in
             </button>
 
           </form>

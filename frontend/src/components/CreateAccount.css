@@ -1,0 +1,53 @@
+
+.create-account {
+  max-width: 550px;
+  padding: 20px;
+}
+
+.create-account h1 {
+  color: #503080;
+  margin-bottom: 25px;
+}
+
+.create-account form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.create-account form div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.create-account label {
+  font-size: 16px;
+  font-weight: 600;
+  color: #444;
+}
+
+.create-account input,
+.create-account select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+  background: white;
+}
+
+.create-account button {
+  width: 100%;
+  padding: 13px;
+  background: #503080;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.create-account button:hover {
+  background: #7450ad;
+}
