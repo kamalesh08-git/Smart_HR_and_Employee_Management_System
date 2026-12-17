@@ -13,6 +13,7 @@ function Departments() {
   const [departments, setDepartments] = useState(initialDepartments)
   const [departmentName, setDepartmentName] = useState('')
   const [editingId, setEditingId] = useState(null)
+  const [error, setError] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -20,6 +21,7 @@ function Departments() {
     const name = departmentName.trim()
 
     if (!name) return
+    setError('')
 
     const alreadyExists = departments.some(
       department =>
@@ -28,9 +30,9 @@ function Departments() {
     )
 
     if (alreadyExists) {
-      alert('This department already exists.')
+     setError('This department already exists.')
       return
-    }
+      }
 
     if (editingId === null) {
       const nextId = Math.max(0, ...departments.map(d => d.id)) + 1
@@ -74,12 +76,18 @@ function Departments() {
     <div className="departments-page">
       <h1>Department Management</h1>
 
+     {error && (
+      <p className="department-error">{error}</p>
+    )}
       <form onSubmit={handleSubmit}>
         <input
           type="text"
           placeholder="Enter department name"
           value={departmentName}
-          onChange={(e) => setDepartmentName(e.target.value)}
+          onChange={(e) => {
+           setDepartmentName(e.target.value)
+           setError('')
+      }}
           required
         />
 

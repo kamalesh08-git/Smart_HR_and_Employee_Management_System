@@ -92,3 +92,11 @@
     width: 100%;
   }
 }
+.department-error {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin: 12px 0;
+  font-weight: 600;
+}
