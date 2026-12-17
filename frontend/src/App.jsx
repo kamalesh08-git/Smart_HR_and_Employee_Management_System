@@ -32,24 +32,9 @@ if (isLoggedIn) {
       </select>
 
       <div>
-  <nav style={{ padding: "15px", background: "#f4f4f4" }}>
-    <button onClick={() => setActivePage("dashboard")}>
-      Dashboard
-    </button>
+  
 
-    <button onClick={() => setActivePage("employees")}>
-      Employees
-    </button>
-    <button onClick={() => setActivePage("departments")}>
-      Departments
-    </button>
-    <button onClick={() => setActivePage("designations")}>
-      Designations
-    </button>
-  </nav>
-
-  {activePage === "dashboard" ? (
- <RoleDashboard
+  <RoleDashboard
   role={selectedRole}
   onLogout={() => {
     setIsLoggedIn(false);
@@ -57,13 +42,6 @@ if (isLoggedIn) {
     setSelectedRole("Admin");
   }}
 />
-    ) : activePage === "employees" ? (
-   <Employees />
-    ) : activePage === "departments" ? (
-   <Departments />
-    ) : activePage === "designations" ? (
-   <Designations />
-    ) : null} 
 </div>
     </>
   );
