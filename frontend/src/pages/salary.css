@@ -1,0 +1,70 @@
+.salary-page {
+  padding: 25px;
+  width: 100%;
+}
+
+.salary-page h1 {
+  color: #243047;
+  margin-bottom: 8px;
+}
+
+.salary-page > p {
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+.salary-profile,
+.salary-card {
+  max-width: 700px;
+  background: #ffffff;
+  padding: 25px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.salary-profile h2,
+.salary-card h2 {
+  color: #243047;
+  margin-bottom: 15px;
+}
+
+.salary-profile p,
+.salary-card p {
+  color: #475569;
+  margin: 12px 0;
+}
+
+.net-salary {
+  background: #eff6ff;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
+.net-salary span {
+  color: #475569;
+  font-weight: 600;
+}
+
+.net-salary h2 {
+  color: #2563eb;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.salary-status {
+  color: #15803d !important;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .salary-page {
+    padding: 15px;
+  }
+
+  .salary-profile,
+  .salary-card {
+    padding: 18px;
+  }
+}

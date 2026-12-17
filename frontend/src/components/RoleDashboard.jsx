@@ -7,6 +7,12 @@ import Employees from "../pages/Employees";
 import Departments from "../pages/Departments";
 import Designations from "../pages/Designations";
 import Attendance from "../pages/Attendance";
+import LeaveRequests from "../pages/LeaveRequests";
+import Payroll from "../pages/Payroll";
+import Reports from "../pages/Reports";
+import ApplyLeave from "../pages/ApplyLeave";
+import Salary from "../pages/Salary";
+import Payslips from "../pages/Payslips";
 
 function RoleDashboard({ role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -63,7 +69,19 @@ function RoleDashboard({ role, onLogout }) {
   ) : activePage === "Designations" ? (
     <Designations />
   ) : activePage === "Attendance" || activePage === "My Attendance" ? (
-  <Attendance />  
+    <Attendance />
+  ) : activePage === "Leave Requests" && role === "HR Manager" ? (
+    <LeaveRequests />  
+  ) : activePage === "Payroll" && role === "HR Manager" ? (
+    <Payroll />
+  ) : activePage === "Reports" && (role === "HR Manager" || role === "Admin") ? (
+    <Reports />
+  ) : activePage === "Apply Leave" && role === "Employee" ? (
+    <ApplyLeave />
+  ) : activePage === "Salary" && role === "Employee" ? (
+    <Salary />  
+  ) : activePage === "Payslips" && role === "Employee" ? (
+    <Payslips /> 
   ) : activePage === "Dashboard" ? (
     <>
       <h1>{role} Dashboard</h1>
