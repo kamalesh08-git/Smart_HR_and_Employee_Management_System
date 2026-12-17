@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './employees.css'
 
 function Employees() {
@@ -8,6 +7,17 @@ function Employees() {
     { id: 2, name: 'Priya Sharma', email: 'priya@gmail.com', department: 'HR', designation: 'HR Manager', status: 'Active' },
     { id: 3, name: 'Arjun Reddy', email: 'arjun@gmail.com', department: 'Finance', designation: 'Accountant', status: 'Active' },
   ])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+  setLoading(true)
+
+  const timer = setTimeout(() => {
+    setLoading(false)
+  }, 1000)
+
+  return () => clearTimeout(timer)
+}, [])
 
   const [search, setSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('All')
@@ -15,6 +25,7 @@ function Employees() {
   const employeesPerPage = 5
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
+  const [selectedEmployee, setSelectedEmployee] = useState(null)
   const [newEmployee, setNewEmployee] = useState(
     {
       name: '',
@@ -98,13 +109,26 @@ const handleEditEmployee = (employee) => {
 
   setShowForm(true)
 }
+
 const handleUpdateEmployee = (e) => {
   e.preventDefault()
+
+  const emailExists = employees.some(
+    employee =>
+      employee.id !== editingId &&
+      employee.email.toLowerCase() ===
+      newEmployee.email.trim().toLowerCase()
+  )
+
+  if (emailExists) {
+    alert('This email address is already registered!')
+    return
+  }
 
   setEmployees(previous =>
     previous.map(employee =>
       employee.id === editingId
-        ? { ...employee, ...newEmployee }
+        ? { ...employee, ...newEmployee, email: newEmployee.email.trim() }
         : employee
     )
   )
@@ -120,6 +144,7 @@ const handleUpdateEmployee = (e) => {
 
   setShowForm(false)
 }
+
 
   return (
     <div className="employees-page">
@@ -151,9 +176,12 @@ const handleUpdateEmployee = (e) => {
     <option value="Marketing">Marketing</option>
   </select>
 
-  <button onClick={() => setShowForm(!showForm)}>
-    Add Employee
-  </button>
+  <button
+  type="button"
+  onClick={() => setError('Unable to load employees. Please try again.')}
+   >
+    Test Error
+   </button>
 </div>
 
      
@@ -204,7 +232,32 @@ const handleUpdateEmployee = (e) => {
     </button>
   </form>
 )}
+   {selectedEmployee && (
+  <div className="employee-details">
+    <h2>Employee Details</h2>
 
+    <p><strong>Employee ID:</strong> EMP{String(selectedEmployee.id).padStart(3, '0')}</p>
+    <p><strong>Name:</strong> {selectedEmployee.name}</p>
+    <p><strong>Email:</strong> {selectedEmployee.email}</p>
+    <p><strong>Department:</strong> {selectedEmployee.department}</p>
+    <p><strong>Designation:</strong> {selectedEmployee.designation}</p>
+    <p><strong>Status:</strong> {selectedEmployee.status}</p>
+
+    <button
+      type="button"
+      onClick={() => setSelectedEmployee(null)}
+    >
+      Close Details
+    </button>
+  </div>
+)} 
+{loading && (
+  <p className="loading-message">Loading employees...</p>
+)}
+
+{error && (
+  <p className="error-message">{error}</p>
+)}
       <div className="employee-table">
         <table>
           <thead>
@@ -229,6 +282,13 @@ const handleUpdateEmployee = (e) => {
                 <td>{employee.designation}</td>
                 <td>{employee.status}</td>
                 <td>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEmployee(employee)}
+                  >
+                    View
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => handleEditEmployee(employee)}
