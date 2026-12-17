@@ -5,6 +5,7 @@ import RoleDashboard from "./components/RoleDashboard";
 import Employees from "./pages/Employees";
 import Departments from "./pages/Departments";
 import Designations from "./pages/Designations";
+import Attendance from "./pages/Attendance";
 
 function App() {
 const [showPassword, setShowPassword] = useState(false);
@@ -48,7 +49,14 @@ if (isLoggedIn) {
   </nav>
 
   {activePage === "dashboard" ? (
-  <RoleDashboard role={selectedRole} />
+ <RoleDashboard
+  role={selectedRole}
+  onLogout={() => {
+    setIsLoggedIn(false);
+    setActivePage("dashboard");
+    setSelectedRole("Admin");
+  }}
+/>
     ) : activePage === "employees" ? (
    <Employees />
     ) : activePage === "departments" ? (

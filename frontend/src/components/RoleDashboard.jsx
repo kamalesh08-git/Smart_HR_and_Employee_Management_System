@@ -3,12 +3,16 @@ import "./RoleDashboard.css";
 import Profile from "./Profile";
 import CreateAccount from "./CreateAccount";
 import ChangePassword from "./ChangePassword";
+import Employees from "../pages/Employees";
+import Departments from "../pages/Departments";
+import Designations from "../pages/Designations";
+import Attendance from "../pages/Attendance";
 
-function RoleDashboard({ role }) {
+function RoleDashboard({ role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
 
   const menus = {
-  Admin: ["Dashboard", "Users", "Employees", "Departments", "Reports", "Profile", "Change Password"],
+    Admin: ["Dashboard", "Users", "Employees", "Departments", "Designations", "Reports", "Profile", "Change Password"],
 
   "HR Manager": ["Dashboard", "Employees", "Attendance", "Leave Requests", "Payroll", "Reports", "Profile", "Change Password"],
 
@@ -26,28 +30,41 @@ function RoleDashboard({ role }) {
     key={item}
     onClick={() =>
       setActivePage(
-  item === "My Profile" || item === "Profile"
-    ? "Profile"
-    : item === "Users" && role === "Admin"
-    ? "CreateAccount"
-    : item
-  )
-    }
+        item === "My Profile" || item === "Profile"
+        ? "Profile"
+        : item === "Users" && role === "Admin"
+        ? "CreateAccount"
+        : item
+    )
+  }
   >
     {item}
   </p>
 ))}
-        <p>Logout</p>
+       <p
+  onClick={onLogout}
+  style={{ cursor: "pointer" }}
+>
+  Logout
+</p>
       </aside>
 
     <main className="role-content">
   {activePage === "Profile" ? (
-  <Profile />
-) : activePage === "Change Password" ? (
-  <ChangePassword />
-) : activePage === "CreateAccount" && role === "Admin" ? (
-  <CreateAccount />
-) : (
+    <Profile />
+  ) : activePage === "Change Password" ? (
+    <ChangePassword />
+  ) : activePage === "CreateAccount" && role === "Admin" ? (
+    <CreateAccount />
+  ) : activePage === "Employees" ? (
+    <Employees />
+  ) : activePage === "Departments" ? (
+    <Departments />
+  ) : activePage === "Designations" ? (
+    <Designations />
+  ) : activePage === "Attendance" || activePage === "My Attendance" ? (
+  <Attendance />  
+  ) : activePage === "Dashboard" ? (
     <>
       <h1>{role} Dashboard</h1>
       <p>Welcome to Smart HR and Employee Management System</p>
@@ -69,8 +86,13 @@ function RoleDashboard({ role }) {
         </div>
       </div>
     </>
+  ) : (
+    <>
+      <h1>{activePage}</h1>
+      <p>This section is not available yet.</p>
+    </>
   )}
-</main>  
+</main>
     </div>
   );
 }
