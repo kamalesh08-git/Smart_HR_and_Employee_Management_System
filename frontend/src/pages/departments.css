@@ -1,0 +1,94 @@
+
+.departments-page {
+  padding: 25px;
+  width: 100%;
+  font-family: Arial, sans-serif;
+}
+
+.departments-page h1 {
+  font-size: 26px;
+  margin-bottom: 25px;
+  color: #222;
+}
+
+.departments-page h2 {
+  font-size: 20px;
+  margin: 25px 0 15px;
+  color: #333;
+}
+
+.departments-page form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.departments-page input {
+  padding: 11px;
+  width: 280px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.departments-page button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.departments-page form button {
+  background-color: #2563eb;
+  color: white;
+}
+
+.departments-page table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.departments-page th,
+.departments-page td {
+  padding: 14px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.departments-page th {
+  background-color: #f3f4f6;
+  font-weight: 600;
+}
+
+.departments-page td button:first-child {
+  background: #2563eb;
+  color: white;
+  margin-right: 8px;
+}
+
+.departments-page td button:last-child {
+  background: #dc2626;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .departments-page {
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .departments-page table {
+    min-width: 550px;
+  }
+
+  .departments-page form {
+    flex-direction: column;
+  }
+
+  .departments-page input {
+    width: 100%;
+  }
+}

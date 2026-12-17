@@ -2,11 +2,15 @@ import React, { useState } from "react";
 import "./App.css";
 import Dashboard from "./pages/dashboard";
 import RoleDashboard from "./components/RoleDashboard";
+import Employees from "./pages/Employees";
+import Departments from "./pages/Departments";
+import Designations from "./pages/Designations";
 
 function App() {
 const [showPassword, setShowPassword] = useState(false);
 const [isLoggedIn, setIsLoggedIn] = useState(false);
 const [selectedRole, setSelectedRole] = useState("Admin");
+const [activePage, setActivePage] = useState("dashboard");
 
 const handleSubmit = (e) => {
   e.preventDefault();
@@ -26,7 +30,33 @@ if (isLoggedIn) {
         <option value="Employee">Employee</option>
       </select>
 
-      <RoleDashboard role={selectedRole} />
+      <div>
+  <nav style={{ padding: "15px", background: "#f4f4f4" }}>
+    <button onClick={() => setActivePage("dashboard")}>
+      Dashboard
+    </button>
+
+    <button onClick={() => setActivePage("employees")}>
+      Employees
+    </button>
+    <button onClick={() => setActivePage("departments")}>
+      Departments
+    </button>
+    <button onClick={() => setActivePage("designations")}>
+      Designations
+    </button>
+  </nav>
+
+  {activePage === "dashboard" ? (
+  <RoleDashboard role={selectedRole} />
+    ) : activePage === "employees" ? (
+   <Employees />
+    ) : activePage === "departments" ? (
+   <Departments />
+    ) : activePage === "designations" ? (
+   <Designations />
+    ) : null} 
+</div>
     </>
   );
 }
