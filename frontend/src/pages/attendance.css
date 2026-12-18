@@ -10,14 +10,22 @@
 
 .attendance-page p {
   color: #666;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
+}
+
+.attendance-demo-notice {
+  background: #fff7ed;
+  color: #9a3412 !important;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #fed7aa;
 }
 
 .attendance-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 20px;
-  margin-bottom: 30px;
+  margin-bottom: 25px;
 }
 
 .attendance-card {
@@ -25,6 +33,7 @@
   padding: 22px;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-bottom: 20px;
 }
 
 .attendance-card h3 {
@@ -35,6 +44,45 @@
 .attendance-card h2 {
   color: #2563eb;
   font-size: 28px;
+}
+
+.employee-attendance {
+  max-width: 500px;
+}
+
+.attendance-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.attendance-actions button {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.attendance-actions button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.attendance-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.attendance-filters input,
+.attendance-filters select {
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  min-width: 180px;
 }
 
 .attendance-table-container {
@@ -61,8 +109,39 @@
   color: #26364c;
 }
 
+.attendance-status {
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.attendance-status.present {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.attendance-status.absent {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 @media (max-width: 600px) {
   .attendance-page {
     padding: 12px;
+  }
+
+  .attendance-filters {
+    flex-direction: column;
+  }
+
+  .attendance-filters input,
+  .attendance-filters select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .attendance-actions {
+    flex-wrap: wrap;
   }
 }
