@@ -150,6 +150,22 @@ const handleUpdateEmployee = (e) => {
       <p>Manage your employee records</p>
 
 <div className="employee-actions">
+  <button
+  type="button"
+  onClick={() => {
+    setEditingId(null);
+    setNewEmployee({
+      name: '',
+      email: '',
+      department: '',
+      designation: ''
+    });
+    setShowForm(true);
+    setError('');
+  }}
+>
+  + Add Employee
+</button>
   <input
     type="text"
     placeholder="Search by name or department"

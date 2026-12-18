@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./attendance.css";
 
 function Attendance({ role }) {
@@ -12,6 +12,7 @@ function Attendance({ role }) {
       date: "2026-12-17",
       checkIn: "09:00 AM",
       checkOut: "05:00 PM",
+      duration: "8h 00m",
       status: "Present",
     },
     {
@@ -20,6 +21,7 @@ function Attendance({ role }) {
       date: "2026-12-17",
       checkIn: "09:15 AM",
       checkOut: "-",
+      duration: "In progress",
       status: "Present",
     },
     {
@@ -28,17 +30,33 @@ function Attendance({ role }) {
       date: "2026-12-17",
       checkIn: "-",
       checkOut: "-",
+      duration: "-",
       status: "Absent",
     },
   ]);
 
   const [checkInTime, setCheckInTime] = useState("");
   const [checkOutTime, setCheckOutTime] = useState("");
+  const [checkInAt, setCheckInAt] = useState(null);
+  const [checkOutAt, setCheckOutAt] = useState(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
   const [search, setSearch] = useState("");
   const [filterDate, setFilterDate] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
 
   const employeeView = role === "Employee";
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const formatTime = (date) =>
     date.toLocaleTimeString([], {
@@ -46,71 +64,124 @@ function Attendance({ role }) {
       minute: "2-digit",
     });
 
+  const formatDuration = (milliseconds) => {
+    const totalMinutes = Math.max(
+      0,
+      Math.floor(milliseconds / 60000)
+    );
+
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  };
+
+  const workingDuration =
+    checkInAt
+      ? formatDuration(
+          (checkOutAt || currentTime).getTime() - checkInAt.getTime()
+        )
+      : "-";
+
   const handleCheckIn = () => {
-    if (checkInTime) return;
+    if (checkInAt) {
+      setErrorMessage("You have already checked in today.");
+      setSuccessMessage("");
+      return;
+    }
 
     const now = new Date();
-    setCheckInTime(formatTime(now));
+    const time = formatTime(now);
+
+    setCheckInAt(now);
+    setCheckInTime(time);
+    setCheckOutTime("");
+    setCheckOutAt(null);
+    setCurrentTime(now);
 
     setAttendance((previous) => [
       {
         id: Date.now(),
         employee: "You",
         date: today,
-        checkIn: formatTime(now),
+        checkIn: time,
         checkOut: "-",
+        duration: "In progress",
         status: "Present",
       },
       ...previous,
     ]);
+
+    setSuccessMessage("Check-in successful!");
+    setErrorMessage("");
   };
 
   const handleCheckOut = () => {
-    if (!checkInTime || checkOutTime) return;
+    if (!checkInAt) {
+      setErrorMessage("Please check in before checking out.");
+      setSuccessMessage("");
+      return;
+    }
+
+    if (checkOutAt) {
+      setErrorMessage("You have already checked out today.");
+      setSuccessMessage("");
+      return;
+    }
 
     const now = new Date();
     const time = formatTime(now);
+    const duration = formatDuration(now.getTime() - checkInAt.getTime());
 
+    setCheckOutAt(now);
     setCheckOutTime(time);
+    setCurrentTime(now);
 
     setAttendance((previous) =>
       previous.map((record) =>
         record.employee === "You" && record.date === today
-          ? { ...record, checkOut: time }
+          ? {
+              ...record,
+              checkOut: time,
+              duration,
+            }
           : record
       )
     );
+
+    setSuccessMessage("Check-out successful!");
+    setErrorMessage("");
   };
 
   const roleAttendance = employeeView
-  ? attendance.filter((record) => record.employee === "You")
-  : attendance;
+    ? attendance.filter((record) => record.employee === "You")
+    : attendance;
 
-const filteredAttendance = roleAttendance.filter((record) => {
-  const matchesSearch = record.employee
-    .toLowerCase()
-    .includes(search.toLowerCase());
+  const filteredAttendance = roleAttendance.filter((record) => {
+    const matchesSearch = record.employee
+      .toLowerCase()
+      .includes(search.toLowerCase());
 
-  const matchesDate = !filterDate || record.date === filterDate;
+    const matchesDate = !filterDate || record.date === filterDate;
 
-  const matchesStatus =
-    filterStatus === "All" || record.status === filterStatus;
+    const matchesStatus =
+      filterStatus === "All" || record.status === filterStatus;
 
-  return matchesSearch && matchesDate && matchesStatus;
-});
+    return matchesSearch && matchesDate && matchesStatus;
+  });
 
+  const presentCount = roleAttendance.filter(
+    (record) => record.status === "Present"
+  ).length;
 
- const presentCount = roleAttendance.filter(
-  (record) => record.status === "Present"
-).length;
-
-const absentCount = roleAttendance.filter(
-  (record) => record.status === "Absent"
-).length;
+  const absentCount = roleAttendance.filter(
+    (record) => record.status === "Absent"
+  ).length;
 
   return (
     <div className="attendance-page">
       <h1>{employeeView ? "My Attendance" : "Attendance Management"}</h1>
+
       <p>
         {employeeView
           ? "Check in, check out and view your attendance history."
@@ -121,7 +192,7 @@ const absentCount = roleAttendance.filter(
         Demo data only — backend API integration is pending.
       </p>
 
-      {employeeView ? (
+      {employeeView && (
         <div className="attendance-card employee-attendance">
           <h3>Today's Attendance</h3>
 
@@ -137,23 +208,36 @@ const absentCount = roleAttendance.filter(
             Check Out: <strong>{checkOutTime || "Not checked out"}</strong>
           </p>
 
+          <p>
+            Working Duration: <strong>{workingDuration}</strong>
+          </p>
+
+          {successMessage && (
+            <p className="attendance-success" role="status">
+              {successMessage}
+            </p>
+          )}
+
+          {errorMessage && (
+            <p className="attendance-error" role="alert">
+              {errorMessage}
+            </p>
+          )}
+
           <div className="attendance-actions">
-            <button
-              onClick={handleCheckIn}
-              disabled={!!checkInTime}
-            >
+            <button onClick={handleCheckIn} disabled={!!checkInAt}>
               Check In
             </button>
 
             <button
               onClick={handleCheckOut}
-              disabled={!checkInTime || !!checkOutTime}
+              disabled={!checkInAt || !!checkOutAt}
             >
               Check Out
             </button>
           </div>
         </div>
-      ) : null}
+      )}
 
       <div className="attendance-summary">
         <div className="attendance-card">
@@ -206,6 +290,7 @@ const absentCount = roleAttendance.filter(
               <th>Date</th>
               <th>Check In</th>
               <th>Check Out</th>
+              <th>Working Duration</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -219,6 +304,11 @@ const absentCount = roleAttendance.filter(
                   <td>{record.checkIn}</td>
                   <td>{record.checkOut}</td>
                   <td>
+                    {record.employee === "You"
+                      ? workingDuration
+                      : record.duration}
+                  </td>
+                  <td>
                     <span
                       className={`attendance-status ${record.status.toLowerCase()}`}
                     >
@@ -229,7 +319,7 @@ const absentCount = roleAttendance.filter(
               ))
             ) : (
               <tr>
-                <td colSpan={employeeView ? 4 : 5}>
+                <td colSpan={employeeView ? 5 : 6}>
                   No attendance records found.
                 </td>
               </tr>
