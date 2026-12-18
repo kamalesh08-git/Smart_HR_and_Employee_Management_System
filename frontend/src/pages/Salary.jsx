@@ -1,4 +1,3 @@
-import React from 'react'
 import './salary.css'
 
 function Salary() {

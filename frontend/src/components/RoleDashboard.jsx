@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./RoleDashboard.css";
 import Profile from "./Profile";
 import CreateAccount from "./CreateAccount";

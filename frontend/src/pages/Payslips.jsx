@@ -1,4 +1,3 @@
-import React from 'react'
 import './payslips.css'
 
 function Payslips() {

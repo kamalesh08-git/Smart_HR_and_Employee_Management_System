@@ -7,11 +7,9 @@ function Employees() {
     { id: 2, name: 'Priya Sharma', email: 'priya@gmail.com', department: 'HR', designation: 'HR Manager', status: 'Active' },
     { id: 3, name: 'Arjun Reddy', email: 'arjun@gmail.com', department: 'Finance', designation: 'Accountant', status: 'Active' },
   ])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  useEffect(() => {
-  setLoading(true)
-
+ useEffect(() => {
   const timer = setTimeout(() => {
     setLoading(false)
   }, 1000)

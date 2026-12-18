@@ -1,17 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./App.css";
-import Dashboard from "./pages/dashboard";
 import RoleDashboard from "./components/RoleDashboard";
-import Employees from "./pages/Employees";
-import Departments from "./pages/Departments";
-import Designations from "./pages/Designations";
-import Attendance from "./pages/Attendance";
 
 function App() {
 const [showPassword, setShowPassword] = useState(false);
 const [isLoggedIn, setIsLoggedIn] = useState(false);
 const [selectedRole, setSelectedRole] = useState("Admin");
-const [activePage, setActivePage] = useState("dashboard");
 
 const handleSubmit = (e) => {
   e.preventDefault();
@@ -38,7 +32,6 @@ if (isLoggedIn) {
   role={selectedRole}
   onLogout={() => {
     setIsLoggedIn(false);
-    setActivePage("dashboard");
     setSelectedRole("Admin");
   }}
 />
