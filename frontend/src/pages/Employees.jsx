@@ -265,14 +265,22 @@ const handleUpdateEmployee = (e) => {
     </button>
   </div>
 )} 
-{loading && (
-  <p className="loading-message">Loading employees...</p>
-)}
-
-{error && (
-  <p className="error-message">{error}</p>
-)}
-      <div className="employee-table">
+{loading ? (
+  <p className="loading-message" role="status">
+    Loading employees...
+  </p>
+) : error ? (
+  <div className="error-message" role="alert">
+    <p>{error}</p>
+    <button
+      type="button"
+      onClick={() => setError('')}
+    >
+      Retry
+    </button>
+  </div>
+) : (
+  <div className="employee-table">
         <table>
           <thead>
             <tr>
@@ -328,7 +336,9 @@ const handleUpdateEmployee = (e) => {
             )}
           </tbody>
         </table>
-      </div>
+        </div>
+)}
+
             <div className="pagination">
         <button
           onClick={() => setCurrentPage(currentPage - 1)}
