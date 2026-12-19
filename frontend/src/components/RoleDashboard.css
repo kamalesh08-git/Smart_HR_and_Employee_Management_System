@@ -1,0 +1,89 @@
+.role-dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f3fa;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  background: #503080;
+  color: white;
+  padding: 25px 20px;
+}
+
+.sidebar h2 {
+  margin-bottom: 30px;
+}
+
+.sidebar h3 {
+  margin-bottom: 20px;
+  color: #e4d6f5;
+}
+
+.sidebar p {
+  padding: 12px;
+  margin: 8px 0;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.sidebar p:hover {
+  background: #7450ad;
+}
+
+.role-content {
+  flex: 1;
+  padding: 35px;
+}
+
+.role-content h1 {
+  color: #503080;
+  margin-bottom: 15px;
+}
+
+.role-content p {
+  color: #666;
+}
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 35px;
+}
+
+.stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  border-left: 5px solid #7450ad;
+}
+
+.stat-card h3 {
+  color: #666;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.stat-card h2 {
+  color: #503080;
+  font-size: 30px;
+}
+@media (max-width: 768px) {
+  .role-dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .role-content {
+    padding: 20px;
+  }
+}
