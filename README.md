@@ -2,7 +2,7 @@ Smart HR and Employee Management System
 
 A secure, modular, and scalable Human Resources & Employee Management platform built with **Django**, **Django REST Framework**, and **PostgreSQL**, designed for collaborative full-stack development.
 
-## Project Team
+Project Team
 
 - **Team Lead / Backend & Architecture:** Kamalesh S
 - **Frontend & UI/UX:** Teammate (Frontend developed independently inside `frontend/`)
