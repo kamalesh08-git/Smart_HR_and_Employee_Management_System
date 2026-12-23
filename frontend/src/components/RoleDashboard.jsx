@@ -13,6 +13,7 @@ import Reports from "../pages/Reports";
 import ApplyLeave from "../pages/ApplyLeave";
 import Salary from "../pages/Salary";
 import Payslips from "../pages/Payslips";
+import Dashboard from '../pages/dashboard'
 
 function RoleDashboard({ role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -82,27 +83,7 @@ function RoleDashboard({ role, onLogout }) {
   ) : activePage === "Payslips" && role === "Employee" ? (
     <Payslips /> 
   ) : activePage === "Dashboard" ? (
-    <>
-      <h1>{role} Dashboard</h1>
-      <p>Welcome to Smart HR and Employee Management System</p>
-
-      <div className="dashboard-cards">
-        <div className="stat-card">
-          <h3>Total Employees</h3>
-          <h2>120</h2>
-        </div>
-
-        <div className="stat-card">
-          <h3>Present Today</h3>
-          <h2>105</h2>
-        </div>
-
-        <div className="stat-card">
-          <h3>On Leave</h3>
-          <h2>15</h2>
-        </div>
-      </div>
-    </>
+    <Dashboard role={role} />
   ) : (
     <>
       <h1>{activePage}</h1>
