@@ -1,4 +1,3 @@
-
 .payroll-page {
   padding: 25px;
   width: 100%;
@@ -11,14 +10,59 @@
 
 .payroll-page > p {
   color: #64748b;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
+}
+
+.payroll-demo-notice {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+
+.payroll-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.payroll-controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.payroll-controls label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.payroll-controls select,
+.payroll-controls input {
+  min-width: 170px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+}
+
+.payroll-controls input:focus,
+.payroll-controls select:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
 }
 
 .payroll-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  margin-bottom: 30px;
+  margin-bottom: 25px;
 }
 
 .payroll-card {
@@ -36,7 +80,8 @@
 
 .payroll-card h2 {
   color: #2563eb;
-  font-size: 26px;
+  font-size: 24px;
+  overflow-wrap: anywhere;
 }
 
 .payroll-table-container {
@@ -48,61 +93,146 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
+.payroll-table-container h2 {
+  color: #1e293b;
+  font-size: 19px;
+  margin: 8px 0 18px;
+}
+
 .payroll-table-container table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 950px;
+  min-width: 1100px;
 }
 
 .payroll-table-container th,
 .payroll-table-container td {
-  padding: 14px;
+  padding: 13px;
   text-align: left;
   border-bottom: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .payroll-table-container th {
   background: #f1f5f9;
   color: #334155;
-}
-
-.payroll-status {
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 13px;
   font-weight: 600;
 }
 
-.payroll-status.paid {
-  background: #dcfce7;
-  color: #166534;
+.payroll-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.payroll-status.pending {
+.payroll-status.draft {
   background: #fef3c7;
   color: #92400e;
+}
+
+.payroll-status.finalized {
+  background: #dcfce7;
+  color: #166534;
 }
 
 .pay-btn {
   background: #2563eb;
   color: white;
   border: none;
-  padding: 8px 12px;
+  padding: 9px 13px;
   border-radius: 5px;
   cursor: pointer;
+  font-weight: 600;
 }
 
 .pay-btn:hover {
   background: #1d4ed8;
 }
 
+.payroll-message {
+  background: #eff6ff;
+  color: #1d4ed8 !important;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 18px;
+}
+
+.payroll-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.payroll-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.payroll-modal h2 {
+  color: #1e293b;
+  margin-bottom: 18px;
+}
+
+.payroll-modal p {
+  color: #475569;
+  margin: 12px 0;
+}
+
+.payroll-modal h3 {
+  color: #2563eb;
+  margin: 20px 0;
+}
+
+.payroll-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.payroll-cancel-btn {
+  background: #e2e8f0;
+  color: #334155;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
 @media (max-width: 768px) {
+  .payroll-page {
+    padding: 15px;
+  }
+
   .payroll-summary {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .payroll-page {
-    padding: 15px;
+  .payroll-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .payroll-controls > div,
+  .payroll-controls select,
+  .payroll-controls input {
+    width: 100%;
   }
 }
 
@@ -110,5 +240,12 @@
   .payroll-summary {
     grid-template-columns: 1fr;
   }
-}
 
+  .payroll-card {
+    padding: 17px;
+  }
+
+  .payroll-modal {
+    padding: 18px;
+  }
+}

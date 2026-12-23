@@ -18,7 +18,7 @@ function RoleDashboard({ role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
 
   const menus = {
-   Admin: ["Dashboard", "Users", "Employees", "Departments", "Designations", "Attendance", "Leave Requests", "Reports", "Profile", "Change Password"],
+  Admin: ["Dashboard", "Users", "Employees", "Departments", "Designations", "Attendance", "Leave Requests", "Payroll", "Reports", "Profile", "Change Password"],
   "HR Manager": ["Dashboard", "Employees", "Attendance", "Leave Requests", "Payroll", "Reports", "Profile", "Change Password"],
 
   Employee: ["Dashboard", "My Profile", "My Attendance", "Apply Leave", "Salary", "Payslips", "Change Password"]
@@ -71,7 +71,7 @@ function RoleDashboard({ role, onLogout }) {
     <Attendance role={role} />
   ) : activePage === "Leave Requests" && (role === "HR Manager" || role === "Admin") ? (
     <LeaveRequests />  
-  ) : activePage === "Payroll" && role === "HR Manager" ? (
+  ) : activePage === "Payroll" && (role === "HR Manager" || role === "Admin") ? (
     <Payroll />
   ) : activePage === "Reports" && (role === "HR Manager" || role === "Admin") ? (
     <Reports />
