@@ -13,12 +13,13 @@ import Reports from "../pages/Reports";
 import ApplyLeave from "../pages/ApplyLeave";
 import Salary from "../pages/Salary";
 import Payslips from "../pages/Payslips";
+import Dashboard from '../pages/dashboard'
 
 function RoleDashboard({ role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
 
   const menus = {
-  Admin: ["Dashboard", "Users", "Employees", "Departments", "Designations", "Attendance", "Reports", "Profile", "Change Password"],
+  Admin: ["Dashboard", "Users", "Employees", "Departments", "Designations", "Attendance", "Leave Requests", "Payroll", "Reports", "Profile", "Change Password"],
   "HR Manager": ["Dashboard", "Employees", "Attendance", "Leave Requests", "Payroll", "Reports", "Profile", "Change Password"],
 
   Employee: ["Dashboard", "My Profile", "My Attendance", "Apply Leave", "Salary", "Payslips", "Change Password"]
@@ -69,9 +70,9 @@ function RoleDashboard({ role, onLogout }) {
     <Designations />
   ) : activePage === "Attendance" || activePage === "My Attendance" ? (
     <Attendance role={role} />
-  ) : activePage === "Leave Requests" && role === "HR Manager" ? (
+  ) : activePage === "Leave Requests" && (role === "HR Manager" || role === "Admin") ? (
     <LeaveRequests />  
-  ) : activePage === "Payroll" && role === "HR Manager" ? (
+  ) : activePage === "Payroll" && (role === "HR Manager" || role === "Admin") ? (
     <Payroll />
   ) : activePage === "Reports" && (role === "HR Manager" || role === "Admin") ? (
     <Reports />
@@ -82,27 +83,7 @@ function RoleDashboard({ role, onLogout }) {
   ) : activePage === "Payslips" && role === "Employee" ? (
     <Payslips /> 
   ) : activePage === "Dashboard" ? (
-    <>
-      <h1>{role} Dashboard</h1>
-      <p>Welcome to Smart HR and Employee Management System</p>
-
-      <div className="dashboard-cards">
-        <div className="stat-card">
-          <h3>Total Employees</h3>
-          <h2>120</h2>
-        </div>
-
-        <div className="stat-card">
-          <h3>Present Today</h3>
-          <h2>105</h2>
-        </div>
-
-        <div className="stat-card">
-          <h3>On Leave</h3>
-          <h2>15</h2>
-        </div>
-      </div>
-    </>
+    <Dashboard role={role} />
   ) : (
     <>
       <h1>{activePage}</h1>
