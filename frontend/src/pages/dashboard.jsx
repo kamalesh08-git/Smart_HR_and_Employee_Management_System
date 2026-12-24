@@ -55,34 +55,74 @@ const payrollData = [
   { month: 'Nov', amount: 480000 },
   { month: 'Dec', amount: 500000 },
 ]
-
 function Dashboard({ role }) {
-    const downloadCSV = () => {
-    const rows = [
-      ['Department', 'Employee Count'],
-      ...departmentData.map((item) => [
-        item.department,
-        item.employees,
-      ]),
-    ]
-
-    const csvContent = rows
-      .map((row) => row.join(','))
-      .join('\n')
-
-    const blob = new Blob([csvContent], {
-      type: 'text/csv;charset=utf-8;',
-    })
-
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-
-    link.href = url
-    link.download = 'department-report-demo.csv'
-    link.click()
-
-    URL.revokeObjectURL(url)
+const downloadCSV = (reportType) => {
+  const reports = {
+    department: {
+      filename: 'department-report-demo.csv',
+      rows: [
+        ['Department', 'Employee Count'],
+        ...departmentData.map((item) => [
+          item.department,
+          item.employees,
+        ]),
+      ],
+    },
+    attendance: {
+      filename: 'attendance-report-demo.csv',
+      rows: [
+        ['Period', 'Present', 'Absent'],
+        ...attendanceDataByPeriod[selectedPeriod].map((item) => [
+          item.day,
+          item.present,
+          item.absent,
+        ]),
+      ],
+    },
+    leave: {
+      filename: 'leave-report-demo.csv',
+      rows: [
+        ['Status', 'Requests'],
+        ...leaveData.map((item) => [
+          item.status,
+          item.requests,
+        ]),
+      ],
+    },
+    payroll: {
+      filename: 'payroll-report-demo.csv',
+      rows: [
+        ['Month', 'Payroll Amount (INR)'],
+        ...payrollData.map((item) => [
+          item.month,
+          item.amount,
+        ]),
+      ],
+    },
   }
+
+  const report = reports[reportType]
+
+  if (!report) return
+
+  const csvContent = report.rows
+    .map((row) => row.join(','))
+    .join('\n')
+
+  const blob = new Blob([csvContent], {
+    type: 'text/csv;charset=utf-8;',
+  })
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+
+  link.href = url
+  link.download = report.filename
+  link.click()
+
+  URL.revokeObjectURL(url)
+}
+
   const [selectedDepartment, setSelectedDepartment] = useState('All')
   const [selectedPeriod, setSelectedPeriod] = useState('Last 7 Days')
   const isEmployee = role === 'Employee'
@@ -115,14 +155,23 @@ function Dashboard({ role }) {
         Demo data only — backend API integration is pending.
       </div>
 
+{!isEmployee && (
+  <div className="report-download">
+    <button type="button" onClick={() => downloadCSV('department')}>
+      Download Department Report (CSV)
+    </button>
+    <button type="button" onClick={() => downloadCSV('attendance')}>
+      Download Attendance Report (CSV)
+    </button>
+    <button type="button" onClick={() => downloadCSV('leave')}>
+      Download Leave Report (CSV)
+    </button>
+    <button type="button" onClick={() => downloadCSV('payroll')}>
+      Download Payroll Report (CSV)
+    </button>
+  </div>
+)}
       <div className="dashboard-cards">
-             {!isEmployee && (
-        <div className="report-download">
-          <button type="button" onClick={downloadCSV}>
-            Download Department Report (CSV)
-          </button>
-        </div>
-      )}
         {stats.map((stat) => (
           <div className="stat-card" key={stat.title}>
             <h3>{stat.title}</h3>
