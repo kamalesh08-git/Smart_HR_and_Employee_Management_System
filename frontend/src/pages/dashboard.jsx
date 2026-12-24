@@ -105,9 +105,19 @@ const downloadCSV = (reportType) => {
 
   if (!report) return
 
+  const escapeCSV = (value) => {
+    let text = String(value ?? '')
+
+    if (/^[\s]*[=+\-@]/.test(text)) {
+      text = `'${text}`
+    }
+
+    return `"${text.replace(/"/g, '""')}"`
+  }
+
   const csvContent = report.rows
-    .map((row) => row.join(','))
-    .join('\n')
+    .map((row) => row.map(escapeCSV).join(','))
+    .join('\r\n')
 
   const blob = new Blob([csvContent], {
     type: 'text/csv;charset=utf-8;',
