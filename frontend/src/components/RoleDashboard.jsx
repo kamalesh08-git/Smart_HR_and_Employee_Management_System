@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import "./RoleDashboard.css";
 import Profile from "./Profile";
 import CreateAccount from "./CreateAccount";
@@ -13,7 +13,7 @@ import Reports from "../pages/Reports";
 import ApplyLeave from "../pages/ApplyLeave";
 import Salary from "../pages/Salary";
 import Payslips from "../pages/Payslips";
-import Dashboard from '../pages/dashboard'
+const Dashboard = lazy(() => import('../pages/dashboard'));
 
 function RoleDashboard({ role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -83,7 +83,9 @@ function RoleDashboard({ role, onLogout }) {
   ) : activePage === "Payslips" && role === "Employee" ? (
     <Payslips /> 
   ) : activePage === "Dashboard" ? (
-    <Dashboard role={role} />
+    <Suspense fallback={<p>Loading dashboard...</p>}>
+  <Dashboard role={role} />
+</Suspense>
   ) : (
     <>
       <h1>{activePage}</h1>
