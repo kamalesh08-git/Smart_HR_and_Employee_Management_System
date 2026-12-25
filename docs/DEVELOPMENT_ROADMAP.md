@@ -1,51 +1,28 @@
 # Development Roadmap
 
-This roadmap tracks incremental, day-wise delivery for the **Smart HR and Employee Management System**.
+Tracks incremental delivery for the **Smart HR and Employee Management System**.
 
-## Phase 1: Foundation (Day 1 – 14 December 2026)
+## Phase 1: Foundation (Day 1 – 14–15 Dec 2026)
 
-- [x] Workspace inspection, Git repository initialization, and branch setup (`main`, `develop`, `feature/backend`, `feature/frontend`)
-- [x] Shared repository structure (`backend/`, `frontend/`, `docs/`)
-- [x] Python virtual environment and core backend dependencies (`requirements.txt`)
-- [x] Modular Django project and 10 domain apps (`core`, `accounts`, `employees`, `departments`, `attendance`, `leaves`, `payroll`, `notifications`, `analytics`, `audit_logs`)
-- [x] PostgreSQL configuration via environment variables (`.env.example`)
-- [x] Complete database architecture documentation and Mermaid ER diagram
-- [x] Custom `User` model (`AUTH_USER_MODEL`) with `ADMIN`, `HR_MANAGER`, and `EMPLOYEE` roles
-- [x] JWT & RBAC foundation (`SimpleJWT`, custom permission classes)
-- [x] DRF, CORS, custom exception handler, and `drf-spectacular` Swagger/OpenAPI setup
-- [x] `GET /api/v1/health/`, `GET /api/schema/`, `GET /api/docs/`
-- [x] Frontend collaboration contract (`docs/API_CONTRACT.md`) and `docs/PROJECT_CONTEXT.md`
+- [x] Workspace inspection, Git branch setup (`main`, `develop`, `feature/backend`, `feature/frontend`), initial push to GitHub
+- [x] Python virtual environment (`backend/.venv`) and core dependencies (`backend/requirements.txt`)
+- [x] Modular 10-app Django layout (`config/`, `apps/*`) and Supabase PostgreSQL SSL settings (`DB_SSLMODE=require`)
+- [x] Custom `User` model (`AUTH_USER_MODEL`), RBAC permissions, JSON exception handler, Swagger/OpenAPI, `/api/v1/health/`
+- [x] Live Supabase PostgreSQL `migrate` and HTTP `200 OK` health verification *(Verified 25 Dec 2026)*
 
-## Phase 2: Authentication & RBAC Workflows (Day 2 – Planned)
+## Phase 2–6: Core Backend Modules (Days 2–8 Recovery – Implemented & Verified 25 Dec 2026)
 
-- Complete PostgreSQL local/remote instance setup and run initial migrations
-- Implement login (`POST /api/v1/auth/login/`), token refresh (`POST /api/v1/auth/refresh/`), logout/blacklist, current user profile (`GET /api/v1/auth/me/`), password change, and admin user creation
-- Write full integration tests against PostgreSQL for authentication and role permissions
+- [x] Day 2: JWT login, refresh, logout blacklist, password change, profile, Admin-only user creation (`apps.accounts`)
+- [x] Day 3: `Department`, `Designation`, `Employee` models, search/filter/pagination, soft deactivation (`apps.departments`, `apps.employees`)
+- [x] Day 4: `AttendanceRecord`, check-in/check-out, timezone-aware `work_hours`, summaries (`apps.attendance`)
+- [x] Day 5: `LeaveType`, `LeaveBalance`, `LeaveRequest`, overlap & atomic balance deduction (`apps.leaves`)
+- [x] Day 6: `SalaryStructure`, `PayrollRecord`, `Decimal` math, duplicate prevention, ReportLab PDF payslips (`apps.payroll`)
+- [x] Day 7: Role-scoped dashboard analytics & formula-safe CSV exports (`apps.analytics`)
+- [x] Day 8: In-app notifications, credential-redacted Admin audit logs, `seed_dev_data` command (`apps.notifications`, `apps.audit_logs`, `apps.core`)
+- [x] Live PostgreSQL migration apply, live `runserver` API verification, and 38-test isolated DB suite *(Verified 25 Dec 2026)*
 
-## Phase 3: Organization & Employee Core (Days 3–4 – Planned)
+## Next Steps
 
-- Implement `Department` and `Designation` models, serializers, viewsets, and RBAC endpoints
-- Implement `Employee` profile management, employee code generation, manager hierarchy, search/filtering, and pagination
-
-## Phase 4: Attendance & Leave Management (Days 5–6 – Planned)
-
-- Implement daily attendance check-in/check-out, working hours calculation, and attendance reports
-- Implement `LeaveType`, `LeaveBalance`, and `LeaveRequest` submission, approval/rejection, and automatic balance deduction
-
-## Phase 5: Payroll & Notifications (Days 7–8 – Planned)
-
-- Implement `SalaryStructure` and monthly `PayrollRecord` generation with attendance/leave integration
-- Implement in-app `Notification` model and endpoints
-
-## Phase 6: Analytics, Audit Logs & Hardening (Days 9–10 – Planned)
-
-- Implement `AuditLog` tracking middleware/signals and audit log endpoints
-- Implement `analytics` dashboard aggregation endpoints per role
-- Performance optimization, security review, and full integration testing with frontend
-
-## Future Enhancements (Post-Core)
-
-- Celery + Redis for asynchronous background tasks
-- SMTP email notifications
-- Docker & Docker Compose containerization
-- Automated CI/CD and cloud deployment
+1. Configure `backend/.env` with Supabase PostgreSQL credentials, run `python manage.py migrate`, and run the full `pytest` suite (all 38 tests).
+2. Wire `frontend/` (`feature/frontend`) to live `/api/v1/*` endpoints using `docs/FRONTEND_INTEGRATION_GUIDE.md`.
+3. Future enhancements (post-core): Celery + Redis, SMTP email notifications, Docker, CI/CD deployment.

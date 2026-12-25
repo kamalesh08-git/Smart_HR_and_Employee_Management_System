@@ -1,27 +1,25 @@
 # Entity-Relationship (ER) Diagram
 
-> **Implementation Status Legend:**
-> - **Implemented (Day 1):** `accounts_user`
-> - **Planned (Days 2–10):** All remaining domain tables (`departments_*`, `employees_*`, `attendance_*`, `leaves_*`, `payroll_*`, `notifications_*`, `audit_logs_*`)
+> **Status (25 December 2026):** All 12 core domain tables below have Django models and migration files implemented (`backend/apps/*/migrations/`). Applying migrations to live Supabase PostgreSQL awaits local `backend/.env` credentials.
 
 ```mermaid
 erDiagram
-    ACCOUNTS_USER ||--o| EMPLOYEES_EMPLOYEE : "has profile (1:0..1)"
+    ACCOUNTS_USER ||--o| EMPLOYEES_EMPLOYEE : "links profile (0..1)"
     ACCOUNTS_USER ||--o{ LEAVES_LEAVEREQUEST : "reviews (1:N)"
     ACCOUNTS_USER ||--o{ PAYROLL_PAYROLLRECORD : "generates (1:N)"
     ACCOUNTS_USER ||--o{ NOTIFICATIONS_NOTIFICATION : "receives (1:N)"
     ACCOUNTS_USER ||--o{ AUDIT_LOGS_AUDITLOG : "performs (1:N)"
 
-    DEPARTMENTS_DEPARTMENT ||--o{ DEPARTMENTS_DESIGNATION : "contains (1:N)"
+    DEPARTMENTS_DEPARTMENT ||--o{ DEPARTMENTS_DESIGNATION : "contains (0..1:N)"
     DEPARTMENTS_DEPARTMENT ||--o{ EMPLOYEES_EMPLOYEE : "employs (1:N)"
-    DEPARTMENTS_DEPARTMENT o|--o| EMPLOYEES_EMPLOYEE : "managed by (0..1:1)"
+    DEPARTMENTS_DEPARTMENT o|--o| EMPLOYEES_EMPLOYEE : "managed by (0..1)"
     DEPARTMENTS_DESIGNATION ||--o{ EMPLOYEES_EMPLOYEE : "assigned to (1:N)"
 
     EMPLOYEES_EMPLOYEE o|--o{ EMPLOYEES_EMPLOYEE : "reports to (manager)"
     EMPLOYEES_EMPLOYEE ||--o{ ATTENDANCE_ATTENDANCERECORD : "logs (1:N)"
     EMPLOYEES_EMPLOYEE ||--o{ LEAVES_LEAVEBALANCE : "holds (1:N)"
     EMPLOYEES_EMPLOYEE ||--o{ LEAVES_LEAVEREQUEST : "submits (1:N)"
-    EMPLOYEES_EMPLOYEE ||--o| PAYROLL_SALARYSTRUCTURE : "has structure (1:0..1)"
+    EMPLOYEES_EMPLOYEE ||--o| PAYROLL_SALARYSTRUCTURE : "has structure (0..1)"
     EMPLOYEES_EMPLOYEE ||--o{ PAYROLL_PAYROLLRECORD : "receives (1:N)"
 
     LEAVES_LEAVETYPE ||--o{ LEAVES_LEAVEBALANCE : "allocates (1:N)"
@@ -31,9 +29,10 @@ erDiagram
 
     ACCOUNTS_USER {
         bigint id PK
-        varchar email UK "Unique login identifier"
+        varchar email UK
         varchar first_name
         varchar last_name
+        varchar phone
         varchar role "ADMIN | HR_MANAGER | EMPLOYEE"
         boolean is_active
         boolean is_staff
@@ -48,7 +47,7 @@ erDiagram
         varchar name UK
         varchar code UK
         text description
-        bigint manager_id FK "Nullable -> EMPLOYEES_EMPLOYEE"
+        bigint manager_id FK
         boolean is_active
         timestamptz created_at
         timestamptz updated_at
@@ -56,8 +55,9 @@ erDiagram
 
     DEPARTMENTS_DESIGNATION {
         bigint id PK
-        bigint department_id FK
+        bigint department_id FK "Nullable"
         varchar title
+        varchar code UK
         varchar level
         text description
         boolean is_active
@@ -67,16 +67,20 @@ erDiagram
 
     EMPLOYEES_EMPLOYEE {
         bigint id PK
-        bigint user_id FK,UK "OneToOne -> ACCOUNTS_USER"
+        bigint user_id FK,UK "Nullable OneToOne"
         varchar employee_code UK
+        varchar first_name
+        varchar last_name
+        varchar email UK
+        varchar phone
         bigint department_id FK
         bigint designation_id FK
-        bigint manager_id FK "Nullable self-FK"
-        varchar phone
+        bigint manager_id FK
         date date_of_birth
         date date_of_joining
         varchar employment_type
         varchar employment_status
+        boolean is_active
         text address
         varchar emergency_contact_name
         varchar emergency_contact_phone
@@ -91,7 +95,7 @@ erDiagram
         timestamptz check_in_time
         timestamptz check_out_time
         decimal work_hours
-        varchar status "PRESENT | ABSENT | HALF_DAY | LATE | ON_LEAVE | HOLIDAY"
+        varchar status
         text notes
         timestamptz created_at
         timestamptz updated_at
@@ -130,8 +134,8 @@ erDiagram
         date end_date
         decimal total_days
         text reason
-        varchar status "PENDING | APPROVED | REJECTED | CANCELLED"
-        bigint reviewed_by_id FK "Nullable -> ACCOUNTS_USER"
+        varchar status
+        bigint reviewed_by_id FK
         timestamptz reviewed_at
         text review_comment
         timestamptz created_at
@@ -140,13 +144,10 @@ erDiagram
 
     PAYROLL_SALARYSTRUCTURE {
         bigint id PK
-        bigint employee_id FK,UK "OneToOne -> EMPLOYEES_EMPLOYEE"
+        bigint employee_id FK,UK
         decimal basic_salary
-        decimal hra
         decimal allowances
-        decimal tax_deduction
-        decimal pf_deduction
-        decimal other_deductions
+        decimal deductions
         varchar currency
         date effective_from
         boolean is_active
@@ -162,10 +163,12 @@ erDiagram
         int pay_period_year
         int working_days
         decimal payable_days
+        decimal basic_salary
+        decimal allowances
         decimal gross_salary
         decimal total_deductions
         decimal net_salary
-        varchar payment_status "DRAFT | PROCESSED | PAID"
+        varchar payment_status
         timestamptz paid_at
         bigint generated_by_id FK
         timestamptz created_at
@@ -177,7 +180,7 @@ erDiagram
         bigint recipient_id FK
         varchar title
         text message
-        varchar notification_type "LEAVE | PAYROLL | ATTENDANCE | SYSTEM"
+        varchar notification_type
         boolean is_read
         timestamptz read_at
         varchar reference_type
@@ -188,7 +191,7 @@ erDiagram
 
     AUDIT_LOGS_AUDITLOG {
         bigint id PK
-        bigint actor_id FK "Nullable -> ACCOUNTS_USER"
+        bigint actor_id FK
         varchar action
         varchar entity_type
         varchar entity_id
