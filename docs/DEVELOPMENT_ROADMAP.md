@@ -8,9 +8,9 @@ Tracks incremental delivery for the **Smart HR and Employee Management System**.
 - [x] Python virtual environment (`backend/.venv`) and core dependencies (`backend/requirements.txt`)
 - [x] Modular 10-app Django layout (`config/`, `apps/*`) and Supabase PostgreSQL SSL settings (`DB_SSLMODE=require`)
 - [x] Custom `User` model (`AUTH_USER_MODEL`), RBAC permissions, JSON exception handler, Swagger/OpenAPI, `/api/v1/health/`
-- [ ] Live Supabase PostgreSQL `migrate` and HTTP `200 OK` health verification *(Blocked: awaiting local `backend/.env`)*
+- [x] Live Supabase PostgreSQL `migrate` and HTTP `200 OK` health verification *(Verified 25 Dec 2026)*
 
-## Phase 2–6: Core Backend Modules (Days 2–8 Recovery – Implemented 25 Dec 2026)
+## Phase 2–6: Core Backend Modules (Days 2–8 Recovery – Implemented & Verified 25 Dec 2026)
 
 - [x] Day 2: JWT login, refresh, logout blacklist, password change, profile, Admin-only user creation (`apps.accounts`)
 - [x] Day 3: `Department`, `Designation`, `Employee` models, search/filter/pagination, soft deactivation (`apps.departments`, `apps.employees`)
@@ -19,7 +19,7 @@ Tracks incremental delivery for the **Smart HR and Employee Management System**.
 - [x] Day 6: `SalaryStructure`, `PayrollRecord`, `Decimal` math, duplicate prevention, ReportLab PDF payslips (`apps.payroll`)
 - [x] Day 7: Role-scoped dashboard analytics & formula-safe CSV exports (`apps.analytics`)
 - [x] Day 8: In-app notifications, credential-redacted Admin audit logs, `seed_dev_data` command (`apps.notifications`, `apps.audit_logs`, `apps.core`)
-- [ ] Live PostgreSQL migration apply & 13 `@pytest.mark.django_db` integration tests *(Blocked: awaiting local `backend/.env`)*
+- [x] Live PostgreSQL migration apply, live `runserver` API verification, and 38-test isolated DB suite *(Verified 25 Dec 2026)*
 
 ## Next Steps
 

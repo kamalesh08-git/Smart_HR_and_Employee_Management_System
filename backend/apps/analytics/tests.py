@@ -72,7 +72,7 @@ class TestAnalyticsAndCSVExportsAPI:
             "/api/v1/reports/payroll/csv/",
             "/api/v1/reports/departments/csv/",
         ):
-            csv_res = client.get(path)
+            csv_res = client.get(path, HTTP_ACCEPT="text/csv")
             assert csv_res.status_code == status.HTTP_200_OK
             assert csv_res["Content-Type"].startswith("text/csv")
             assert "attachment;" in csv_res["Content-Disposition"]

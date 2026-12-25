@@ -155,7 +155,6 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             leave_req = (
                 LeaveRequest.objects.select_for_update()
-                .select_related("employee", "employee__user", "leave_type")
                 .filter(pk=pk)
                 .first()
             )
@@ -241,7 +240,6 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             leave_req = (
                 LeaveRequest.objects.select_for_update()
-                .select_related("employee", "employee__user", "leave_type")
                 .filter(pk=pk)
                 .first()
             )

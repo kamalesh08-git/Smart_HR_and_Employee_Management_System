@@ -19,6 +19,7 @@ from rest_framework.views import APIView
 from apps.attendance.models import AttendanceRecord
 from apps.audit_logs.models import AuditLog
 from apps.audit_logs.services import record_audit_log
+from apps.core.negotiation import IgnoreClientContentNegotiation
 from apps.core.permissions import IsAdminOrHRManager
 from apps.core.utils import sanitize_csv_cell
 from apps.departments.models import Department
@@ -131,8 +132,12 @@ class DashboardAnalyticsView(APIView):
         start_date, end_date = _resolve_date_range(request.query_params)
 
         emp_qs = _filter_by_department(Employee.objects.all(), dept_param, "department__")
-        total_employees = emp_qs.count()
-        active_employees = emp_qs.filter(is_active=True).count()
+        emp_agg = emp_qs.aggregate(
+            total_employees=Count("id"),
+            active_employees=Count("id", filter=Q(is_active=True)),
+        )
+        total_employees = emp_agg["total_employees"]
+        active_employees = emp_agg["active_employees"]
 
         att_today_qs = _filter_by_department(
             AttendanceRecord.objects.filter(date=today),
@@ -272,6 +277,7 @@ class EmployeeCSVExportView(APIView):
     """Export filtered employee records as CSV (Admin & HR Manager only)."""
 
     permission_classes = (IsAdminOrHRManager,)
+    content_negotiation_class = IgnoreClientContentNegotiation
 
     @extend_schema(summary="Export employee records CSV", responses={200: OpenApiTypes.BINARY}, tags=["Reports"])
     def get(self, request, *args, **kwargs) -> HttpResponse:
@@ -324,6 +330,7 @@ class AttendanceCSVExportView(APIView):
     """Export filtered attendance records as CSV (Admin & HR Manager only)."""
 
     permission_classes = (IsAdminOrHRManager,)
+    content_negotiation_class = IgnoreClientContentNegotiation
 
     @extend_schema(summary="Export attendance records CSV", responses={200: OpenApiTypes.BINARY}, tags=["Reports"])
     def get(self, request, *args, **kwargs) -> HttpResponse:
@@ -369,6 +376,7 @@ class LeaveCSVExportView(APIView):
     """Export filtered leave requests as CSV (Admin & HR Manager only)."""
 
     permission_classes = (IsAdminOrHRManager,)
+    content_negotiation_class = IgnoreClientContentNegotiation
 
     @extend_schema(summary="Export leave records CSV", responses={200: OpenApiTypes.BINARY}, tags=["Reports"])
     def get(self, request, *args, **kwargs) -> HttpResponse:
@@ -429,6 +437,7 @@ class PayrollCSVExportView(APIView):
     """Export filtered monthly payroll records as CSV (Admin & HR Manager only)."""
 
     permission_classes = (IsAdminOrHRManager,)
+    content_negotiation_class = IgnoreClientContentNegotiation
 
     @extend_schema(summary="Export payroll records CSV", responses={200: OpenApiTypes.BINARY}, tags=["Reports"])
     def get(self, request, *args, **kwargs) -> HttpResponse:
@@ -493,6 +502,7 @@ class DepartmentCSVExportView(APIView):
     """Export department employee distribution as CSV (Admin & HR Manager only)."""
 
     permission_classes = (IsAdminOrHRManager,)
+    content_negotiation_class = IgnoreClientContentNegotiation
 
     @extend_schema(summary="Export department summary CSV", responses={200: OpenApiTypes.BINARY}, tags=["Reports"])
     def get(self, request, *args, **kwargs) -> HttpResponse:

@@ -41,9 +41,11 @@
 - **Day 6 (`payroll`):** Configurable `SalaryStructure` & `PayrollRecord` (`Decimal` math, duplicate period `409` prevention), `/generate/`, `/finalize/`, `/release/`, `/my-salary/`, `/my-payslips/`, ReportLab PDF payslip download (`/my-payslips/{id}/pdf/`).
 - **Day 7 (`analytics`):** Role-scoped `GET /api/v1/analytics/dashboard/` matching Recharts frontend shapes, plus 5 formula-injection-safe CSV exports (`/reports/{employees,attendance,leaves,payroll,departments}/csv/`).
 - **Day 8 (`notifications`, `audit_logs`, seeding):** In-app `Notification` endpoints, immutable `AuditLog` with credential redaction (Admin-only), and `seed_dev_data` management command.
-- **Checks Passed (25 Dec 2026):** `manage.py check` (0 issues), `manage.py spectacular --validate` (0 errors, 0 warnings), `pytest -m "not django_db"` (`25 passed, 13 deselected`).
+### Verified Live on Supabase PostgreSQL (25 December 2026)
+- **Supabase Connection & Migrations:** Connected to PostgreSQL `17.12` via Supabase Session Pooler (`DB_SSLMODE=require`); all 23 `public` tables created via `manage.py migrate`.
+- **Development Seeding:** `manage.py seed_dev_data` seeded `admin@smarthr.local` (`ADMIN`), `hr@smarthr.local` (`HR_MANAGER`), `employee@smarthr.local` (`EMPLOYEE`), and `arjun@smarthr.local` (`EMPLOYEE`).
+- **Live HTTP & Checks Passed:** `manage.py check` (0 issues), `manage.py spectacular --validate` (0 errors, 0 warnings), and live `manage.py runserver` verification across `/api/v1/health/` (`200 OK`, `"database": "connected"`), JWT login/refresh/logout, profile, employees, departments, attendance, leaves, payroll + PDF payslips, dashboard analytics, 5 CSV exports, notifications, audit logs (`200` Admin / `403` Employee), and CORS (`http://localhost:5173`).
 
-### Pending / Blocked on User Action
-1. **`backend/.env` Supabase Credentials Missing:** `backend/.env` has not been created locally yet. As a result, `manage.py migrate`, `GET /api/v1/health/` returning `200 OK`, `manage.py runserver`, and the 13 `@pytest.mark.django_db` integration tests are **blocked** until Supabase PostgreSQL credentials are configured locally.
-2. **GitHub Push Approval:** Incremental recovery commits on `feature/backend` await your approval to push.
-3. **Frontend Integration (`feature/frontend`):** Srilatha needs to replace demo arrays/browser-only CSV blobs in `frontend/src/` with live API calls per `docs/FRONTEND_INTEGRATION_GUIDE.md`.
+### Pending / Next Steps
+1. **Frontend Integration (`feature/frontend`):** Srilatha wires `frontend/src/` to `/api/v1/*` per `docs/FRONTEND_HANDOVER.md` and `docs/FRONTEND_INTEGRATION_GUIDE.md`.
+2. **Pull Request / Merge:** Merge `feature/backend` into `develop` / `main` only after Team Lead review and approval.

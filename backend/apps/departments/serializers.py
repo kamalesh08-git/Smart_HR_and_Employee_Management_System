@@ -24,6 +24,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
+        validators = []
         extra_kwargs = {
             "code": {"required": False, "allow_blank": True},
         }
@@ -61,6 +62,7 @@ class DesignationSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
+        validators = []
         extra_kwargs = {
             "code": {"required": False, "allow_blank": True},
             "department": {"required": False, "allow_null": True},

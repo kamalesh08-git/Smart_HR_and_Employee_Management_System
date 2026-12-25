@@ -98,9 +98,9 @@ class TestPayrollAPI:
         assert rel_res.json()["payment_status"] == "PAID"
         assert Notification.objects.filter(recipient=emp1_user, notification_type="PAYROLL").count() == 1
 
-        # Owner can download PDF, other employee is forbidden
+        # Owner can download PDF (even with explicit Accept: application/pdf), other employee is forbidden
         client.force_authenticate(user=emp1_user)
-        pdf_res = client.get(f"/api/v1/payroll/my-payslips/{rec_id}/pdf/")
+        pdf_res = client.get(f"/api/v1/payroll/my-payslips/{rec_id}/pdf/", HTTP_ACCEPT="application/pdf")
         assert pdf_res.status_code == status.HTTP_200_OK
         assert pdf_res["Content-Type"] == "application/pdf"
         assert pdf_res.content.startswith(b"%PDF")

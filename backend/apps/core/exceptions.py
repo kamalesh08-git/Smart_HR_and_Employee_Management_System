@@ -1,9 +1,13 @@
 """Centralized DRF exception handling for consistent JSON error responses."""
 
+import logging
+
 from rest_framework import status
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
+
+logger = logging.getLogger(__name__)
 
 
 def custom_exception_handler(exc: Exception, context: dict) -> Response:
@@ -36,6 +40,7 @@ def custom_exception_handler(exc: Exception, context: dict) -> Response:
         }
         return response
 
+    logger.exception("Unhandled API exception in %s", context.get("view"), exc_info=exc)
     return Response(
         {
             "success": False,

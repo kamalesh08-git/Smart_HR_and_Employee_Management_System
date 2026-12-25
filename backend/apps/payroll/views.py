@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from apps.audit_logs.models import AuditLog
 from apps.audit_logs.services import record_audit_log
+from apps.core.negotiation import IgnoreClientContentNegotiation
 from apps.core.permissions import IsAdminOrHRManager
 from apps.employees.models import Employee
 from apps.notifications.models import Notification
@@ -138,7 +139,6 @@ class PayrollRecordViewSet(viewsets.ReadOnlyModelViewSet):
         with transaction.atomic():
             record = (
                 PayrollRecord.objects.select_for_update()
-                .select_related("employee", "employee__user", "salary_structure")
                 .filter(pk=pk)
                 .first()
             )
@@ -336,6 +336,7 @@ class PayslipPDFDownloadView(APIView):
     """Download a PDF payslip for a finalized/paid payroll record with strict ownership check."""
 
     permission_classes = (IsAuthenticated,)
+    content_negotiation_class = IgnoreClientContentNegotiation
 
     @extend_schema(summary="Download PDF payslip", responses={200: OpenApiTypes.BINARY}, tags=["Payroll"])
     def get(self, request, pk: int, *args, **kwargs) -> HttpResponse | Response:

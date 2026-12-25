@@ -43,7 +43,7 @@ class TestEmployeeAPI:
         )
         assert create_res.status_code == status.HTTP_201_CREATED
         emp_id = create_res.json()["id"]
-        assert create_res.json()["employee_code"] == "EMP001"
+        assert create_res.json()["employee_code"] == f"EMP{emp_id:03d}"
         assert create_res.json()["status"] == "Active"
 
         # Self can access /me/ and own detail, other employee cannot

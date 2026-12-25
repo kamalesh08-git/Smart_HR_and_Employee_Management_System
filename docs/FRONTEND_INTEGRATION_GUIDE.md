@@ -62,8 +62,9 @@ This idempotent command seeds test accounts for all three roles:
 
 ### 1.5 Start Backend Server
 ```powershell
-python manage.py runserver 127.0.0.1:8000
+python manage.py runserver 127.0.0.1:8000 --nothreading
 ```
+*(Note: `--nothreading` reuses a single persistent Supabase Session Pooler connection cleanly during local development.)*
 Verify health: open `http://127.0.0.1:8000/api/v1/health/` (expects HTTP `200` with `"database": "connected"`).
 
 ---
@@ -214,10 +215,13 @@ Query params for `ADMIN` / `HR_MANAGER`: `?period=7d|30d|90d&department=All|IT|<
 
 Because CSV and PDF endpoints require `Authorization: Bearer <access_token>`, do **not** use `<a href="...">` directly. Fetch as a `Blob`:
 ```javascript
-const downloadReport = async (endpoint, filename) => {
+const downloadReport = async (endpoint, filename, acceptHeader = "*/*") => {
   const token = localStorage.getItem("access_token");
   const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}${endpoint}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: acceptHeader,
+    },
   });
   if (!res.ok) throw new Error("Download failed");
   const blob = await res.blob();

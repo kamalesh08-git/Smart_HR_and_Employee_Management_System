@@ -33,9 +33,9 @@ class TestDepartmentAndDesignationAPI:
         client.force_authenticate(user=hr)
         res = client.post("/api/v1/departments/", {"name": "IT"})
         assert res.status_code == status.HTTP_201_CREATED
-        assert res.json()["code"] == "DEPT001"
+        assert res.json()["code"] == f"DEPT{res.json()['id']:03d}"
 
         desig_res = client.post("/api/v1/designations/", {"name": "Developer"})
         assert desig_res.status_code == status.HTTP_201_CREATED
         assert desig_res.json()["name"] == "Developer"
-        assert desig_res.json()["code"] == "DES001"
+        assert desig_res.json()["code"] == f"DES{desig_res.json()['id']:03d}"

@@ -12,18 +12,18 @@
 
 | Table Name | Django Model | Model & Migration Status | Live Supabase DB Apply |
 | :--- | :--- | :--- | :--- |
-| `accounts_user` | `apps.accounts.models.User` | **Implemented** (`0001_initial`, `0002_user_phone`) | Pending `backend/.env` |
-| `departments_department` | `apps.departments.models.Department` | **Implemented** (`0001_initial`, `0002_initial`) | Pending `backend/.env` |
-| `departments_designation` | `apps.departments.models.Designation` | **Implemented** (`0001_initial`, `0002_initial`) | Pending `backend/.env` |
-| `employees_employee` | `apps.employees.models.Employee` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `attendance_attendancerecord` | `apps.attendance.models.AttendanceRecord` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `leaves_leavetype` | `apps.leaves.models.LeaveType` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `leaves_leavebalance` | `apps.leaves.models.LeaveBalance` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `leaves_leaverequest` | `apps.leaves.models.LeaveRequest` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `payroll_salarystructure` | `apps.payroll.models.SalaryStructure` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `payroll_payrollrecord` | `apps.payroll.models.PayrollRecord` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `notifications_notification` | `apps.notifications.models.Notification` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
-| `audit_logs_auditlog` | `apps.audit_logs.models.AuditLog` | **Implemented** (`0001_initial`) | Pending `backend/.env` |
+| `accounts_user` | `apps.accounts.models.User` | **Implemented** (`0001_initial`, `0002_user_phone`) | **Applied & Verified** (25 Dec 2026) |
+| `departments_department` | `apps.departments.models.Department` | **Implemented** (`0001_initial`, `0002_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `departments_designation` | `apps.departments.models.Designation` | **Implemented** (`0001_initial`, `0002_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `employees_employee` | `apps.employees.models.Employee` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `attendance_attendancerecord` | `apps.attendance.models.AttendanceRecord` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `leaves_leavetype` | `apps.leaves.models.LeaveType` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `leaves_leavebalance` | `apps.leaves.models.LeaveBalance` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `leaves_leaverequest` | `apps.leaves.models.LeaveRequest` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `payroll_salarystructure` | `apps.payroll.models.SalaryStructure` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `payroll_payrollrecord` | `apps.payroll.models.PayrollRecord` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `notifications_notification` | `apps.notifications.models.Notification` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
+| `audit_logs_auditlog` | `apps.audit_logs.models.AuditLog` | **Implemented** (`0001_initial`) | **Applied & Verified** (25 Dec 2026) |
 
 ---
 
