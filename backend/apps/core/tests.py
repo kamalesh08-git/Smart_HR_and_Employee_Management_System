@@ -68,7 +68,22 @@ class TestOpenAPIDocumentation:
         response = client.get("/api/schema/")
 
         assert response.status_code == status.HTTP_200_OK
-        assert b"/api/v1/health/" in response.content
+        for expected_path in (
+            b"/api/v1/health/",
+            b"/api/v1/auth/login/",
+            b"/api/v1/users/",
+            b"/api/v1/departments/",
+            b"/api/v1/designations/",
+            b"/api/v1/employees/",
+            b"/api/v1/attendance/check-in/",
+            b"/api/v1/leaves/requests/",
+            b"/api/v1/payroll/generate/",
+            b"/api/v1/analytics/dashboard/",
+            b"/api/v1/reports/employees/csv/",
+            b"/api/v1/notifications/",
+            b"/api/v1/audit-logs/",
+        ):
+            assert expected_path in response.content
 
     def test_swagger_docs_endpoint_returns_html(self) -> None:
         client = APIClient()

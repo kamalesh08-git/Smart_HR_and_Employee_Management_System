@@ -1,3 +1,9 @@
-"""URL routing for audit_logs (planned for upcoming development phases)."""
+"""URL routing for audit logs."""
 
-urlpatterns = []
+from django.urls import path
+
+from apps.audit_logs.views import AuditLogListView
+
+urlpatterns = [
+    path("audit-logs/", AuditLogListView.as_view(), name="audit-log-list"),
+]
