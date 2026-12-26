@@ -14,48 +14,6 @@ import {
 
 import './dashboard.css'
 
-const departmentData = [
-  { department: 'IT', employees: 40 },
-  { department: 'HR', employees: 20 },
-  { department: 'Finance', employees: 25 },
-  { department: 'Marketing', employees: 15 },
-  { department: 'Operations', employees: 20 },
-]
- const attendanceDataByPeriod = {
-  'Last 7 Days': [
-    { day: 'Mon', present: 100, absent: 10 },
-    { day: 'Tue', present: 105, absent: 5 },
-    { day: 'Wed', present: 98, absent: 12 },
-    { day: 'Thu', present: 110, absent: 3 },
-    { day: 'Fri', present: 105, absent: 8 },
-    { day: 'Sat', present: 85, absent: 15 },
-  ],
-  'Last 30 Days': [
-    { day: 'Week 1', present: 420, absent: 40 },
-    { day: 'Week 2', present: 435, absent: 35 },
-    { day: 'Week 3', present: 410, absent: 50 },
-    { day: 'Week 4', present: 450, absent: 30 },
-  ],
-  'Last 90 Days': [
-    { day: 'Month 1', present: 1700, absent: 180 },
-    { day: 'Month 2', present: 1750, absent: 150 },
-    { day: 'Month 3', present: 1800, absent: 130 },
-  ],
-}
-
-const leaveData = [
-  { status: 'Approved', requests: 18 },
-  { status: 'Pending', requests: 8 },
-  { status: 'Rejected', requests: 4 },
-]
-const payrollData = [
-  { month: 'Jul', amount: 420000 },
-  { month: 'Aug', amount: 450000 },
-  { month: 'Sep', amount: 460000 },
-  { month: 'Oct', amount: 440000 },
-  { month: 'Nov', amount: 480000 },
-  { month: 'Dec', amount: 500000 },
-]
 function Dashboard({ role }) {
     const [dashboardData, setDashboardData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -129,45 +87,47 @@ if (error) {
     </div>
   )
 }
+
 const downloadCSV = (reportType) => {
   const reports = {
     department: {
-      filename: 'department-report-demo.csv',
+      filename: 'department-report.csv',
       rows: [
         ['Department', 'Employee Count'],
-        ...departmentData.map((item) => [
+        ...realDepartmentData.map((item) => [
           item.department,
           item.employees,
         ]),
       ],
     },
     attendance: {
-      filename: 'attendance-report-demo.csv',
+      filename: 'attendance-report.csv',
       rows: [
-        ['Period', 'Present', 'Absent'],
-        ...attendanceDataByPeriod[selectedPeriod].map((item) => [
-          item.day,
+        ['Date', 'Present', 'Absent'],
+        ...realAttendanceData.map((item) => [
+          item.date ?? item.day,
           item.present,
           item.absent,
         ]),
       ],
     },
     leave: {
-      filename: 'leave-report-demo.csv',
+      filename: 'leave-report.csv',
       rows: [
         ['Status', 'Requests'],
-        ...leaveData.map((item) => [
+        ...realLeaveData.map((item) => [
           item.status,
           item.requests,
         ]),
       ],
     },
     payroll: {
-      filename: 'payroll-report-demo.csv',
+      filename: 'payroll-report.csv',
       rows: [
-        ['Month', 'Payroll Amount (INR)'],
-        ...payrollData.map((item) => [
+        ['Month', 'Year', 'Payroll Amount (INR)'],
+        ...realPayrollData.map((item) => [
           item.month,
+          item.year,
           item.amount,
         ]),
       ],
@@ -201,10 +161,13 @@ const downloadCSV = (reportType) => {
 
   link.href = url
   link.download = report.filename
+  document.body.appendChild(link)
   link.click()
+  document.body.removeChild(link)
 
   URL.revokeObjectURL(url)
 }
+
   const isEmployee = role === 'Employee'
   const realDepartmentData = dashboardData?.department_distribution ?? []
   const realAttendanceData = dashboardData?.attendance_trends ?? []
