@@ -1,15 +1,48 @@
 import { useState } from "react";
 import "./App.css";
 import RoleDashboard from "./components/RoleDashboard";
+import api from "./api";
 
 function App() {
 const [showPassword, setShowPassword] = useState(false);
 const [isLoggedIn, setIsLoggedIn] = useState(false);
 const [selectedRole, setSelectedRole] = useState("Admin");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
 
-const handleSubmit = (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
-  setIsLoggedIn(true);
+
+  try {
+    const response = await api.post("/auth/login/", {
+      email,
+      password,
+    });
+
+    localStorage.setItem("accessToken", response.data.access);
+    localStorage.setItem("refreshToken", response.data.refresh);
+
+    const roleMap = {
+      ADMIN: "Admin",
+      HR_MANAGER: "HR Manager",
+      EMPLOYEE: "Employee",
+    };
+
+    const userRole = roleMap[response.data.user.role];
+
+    if (!userRole) {
+      alert("Invalid user role received from server.");
+      return;
+    }
+
+    setSelectedRole(userRole);
+    setIsLoggedIn(true);
+  } catch (error) {
+    alert(
+      error.response?.data?.error?.message ||
+      "Login failed. Please check your email and password."
+    );
+  }
 };
 
 if (isLoggedIn) {
@@ -62,6 +95,8 @@ return (
               <input
                 type="email"
                 placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -73,6 +108,8 @@ return (
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
 

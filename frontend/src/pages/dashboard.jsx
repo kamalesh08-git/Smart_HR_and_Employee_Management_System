@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import api from '../api'
 import {
   BarChart,
   Bar,
@@ -56,6 +57,50 @@ const payrollData = [
   { month: 'Dec', amount: 500000 },
 ]
 function Dashboard({ role }) {
+    const [dashboardData, setDashboardData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const [selectedDepartment, setSelectedDepartment] = useState('All')
+  const [selectedPeriod, setSelectedPeriod] = useState('Last 7 Days')
+  useEffect(() => {
+  const fetchDashboard = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const token = localStorage.getItem('accessToken')
+
+      const response = await api.get('/analytics/dashboard/', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      setDashboardData(response.data)
+    } catch (err) {
+      setError(
+        err.response?.data?.error?.message ||
+        'Unable to load dashboard data.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchDashboard()
+}, [])
+if (loading) {
+  return <div className="analytics-dashboard">Loading dashboard...</div>
+}
+
+if (error) {
+  return (
+    <div className="analytics-dashboard" role="alert">
+      {error}
+    </div>
+  )
+}
 const downloadCSV = (reportType) => {
   const reports = {
     department: {
@@ -132,39 +177,40 @@ const downloadCSV = (reportType) => {
 
   URL.revokeObjectURL(url)
 }
-
-  const [selectedDepartment, setSelectedDepartment] = useState('All')
-  const [selectedPeriod, setSelectedPeriod] = useState('Last 7 Days')
   const isEmployee = role === 'Employee'
+  const realDepartmentData = dashboardData?.department_distribution ?? []
+  const realAttendanceData = dashboardData?.attendance_trends ?? []
+  const realLeaveData = dashboardData?.leave_status_summary ?? []
+  const realPayrollData = dashboardData?.monthly_payroll_overview ?? []
 
     const filteredDepartmentData =
-    selectedDepartment === 'All'
-      ? departmentData
-      : departmentData.filter(
-          (item) => item.department === selectedDepartment
-        )
+  selectedDepartment === 'All'
+    ? realDepartmentData
+    : realDepartmentData.filter(
+        (item) => item.department === selectedDepartment
+      )
   const stats = isEmployee
     ? [
         { title: 'My Attendance', value: '22 Days' },
         { title: 'My Leave Requests', value: '2' },
         { title: 'My Leave Balance', value: '10 Days' },
       ]
-    : [
-        { title: 'Total Employees', value: '120' },
-        { title: 'Present Today', value: '105' },
-        { title: 'On Leave', value: '15' },
-        { title: 'Pending Leave Requests', value: '8' },
-      ]
+   : [
+    { title: 'Total Employees', value: dashboardData?.total_employees ?? 0 },
+    { title: 'Present Today', value: dashboardData?.present_today ?? 0 },
+    { title: 'On Leave', value: dashboardData?.on_leave_today ?? 0 },
+    {
+      title: 'Pending Leave Requests',
+      value: dashboardData?.pending_leave_requests ?? 0,
+    },
+  ]
 
   return (
     <div className="analytics-dashboard">
       <h1>{role} Dashboard</h1>
       <p>Welcome to Smart HR and Employee Management System.</p>
 
-      <div className="demo-notice">
-        Demo data only — backend API integration is pending.
-      </div>
-
+      
 {!isEmployee && (
   <div className="report-download">
     <button type="button" onClick={() => downloadCSV('department')}>
@@ -226,7 +272,7 @@ const downloadCSV = (reportType) => {
            {!isEmployee && (
         <section className="chart-card">
           <h2>Employee Department Distribution</h2>
-          <p>Demo employee count by department.</p>
+          <p>Employee distribution across departments.</p>
 
           <div className="chart-container">
             <ResponsiveContainer width="100%" height="100%">
@@ -244,11 +290,11 @@ const downloadCSV = (reportType) => {
             {!isEmployee && (
         <section className="chart-card">
           <h2>Weekly Attendance Trends</h2>
-          <p>Demo present and absent employee records.</p>
+          <p>Present and absent employee attendance records.</p>
 
           <div className="chart-container">
             <ResponsiveContainer width="100%" height="100%">
-             <LineChart data={attendanceDataByPeriod[selectedPeriod]}>
+             <LineChart data={realAttendanceData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="day" />
                 <YAxis allowDecimals={false} />
@@ -273,11 +319,11 @@ const downloadCSV = (reportType) => {
             {!isEmployee && (
         <section className="chart-card">
           <h2>Leave Request Status</h2>
-          <p>Demo leave requests by status.</p>
+          <p>Leave requests grouped by approval status.</p>
 
           <div className="chart-container">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={leaveData}>
+              <BarChart data={realLeaveData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="status" />
                 <YAxis allowDecimals={false} />
@@ -291,11 +337,11 @@ const downloadCSV = (reportType) => {
             {!isEmployee && (
         <section className="chart-card">
           <h2>Monthly Payroll Overview</h2>
-          <p>Demo monthly payroll totals in INR.</p>
+          <p>Monthly payroll totals in INR.</p>
 
           <div className="chart-container">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={payrollData}>
+              <BarChart data={realPayrollData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
                 <YAxis />
