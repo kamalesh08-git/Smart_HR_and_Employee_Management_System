@@ -63,33 +63,61 @@ function Dashboard({ role }) {
 
   const [selectedDepartment, setSelectedDepartment] = useState('All')
   const [selectedPeriod, setSelectedPeriod] = useState('Last 7 Days')
+  
   useEffect(() => {
-  const fetchDashboard = async () => {
-    try {
-      setLoading(true)
-      setError('')
+    let isMounted = true
 
-      const token = localStorage.getItem('accessToken')
+    const fetchDashboard = async () => {
+      try {
+        setLoading(true)
+        setError('')
 
-      const response = await api.get('/analytics/dashboard/', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
+        const token = localStorage.getItem('accessToken')
 
-      setDashboardData(response.data)
-    } catch (err) {
-      setError(
-        err.response?.data?.error?.message ||
-        'Unable to load dashboard data.'
-      )
-    } finally {
-      setLoading(false)
+        const params = {}
+
+        if (role !== 'Employee') {
+          params.period =
+            selectedPeriod === 'Last 30 Days'
+              ? '30d'
+              : selectedPeriod === 'Last 90 Days'
+                ? '90d'
+                : '7d'
+
+          params.department = selectedDepartment
+        }
+
+        const response = await api.get('/analytics/dashboard/', {
+          params,
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (isMounted) {
+          setDashboardData(response.data)
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.response?.data?.error?.message ||
+              'Unable to load dashboard data.'
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
     }
-  }
 
-  fetchDashboard()
-}, [])
+    fetchDashboard()
+
+    return () => {
+      isMounted = false
+    }
+  }, [role, selectedDepartment, selectedPeriod])
+
 if (loading) {
   return <div className="analytics-dashboard">Loading dashboard...</div>
 }
@@ -183,12 +211,7 @@ const downloadCSV = (reportType) => {
   const realLeaveData = dashboardData?.leave_status_summary ?? []
   const realPayrollData = dashboardData?.monthly_payroll_overview ?? []
 
-    const filteredDepartmentData =
-  selectedDepartment === 'All'
-    ? realDepartmentData
-    : realDepartmentData.filter(
-        (item) => item.department === selectedDepartment
-      )
+   const filteredDepartmentData = realDepartmentData
   const stats = isEmployee
     ? [
         { title: 'My Attendance', value: '22 Days' },
