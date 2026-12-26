@@ -1,215 +1,160 @@
 
+import { useEffect, useState } from 'react'
+import api from '../api'
 import './payslips.css'
 
-const formatCurrency = (amount) =>
+const formatCurrency = (amount, currency = 'INR') =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'INR',
+    currency,
     maximumFractionDigits: 0,
-  }).format(amount)
+  }).format(Number(amount ?? 0))
 
 function Payslips() {
-  const payslips = [
-    {
-      id: 1,
-      month: 'December 2026',
-      basic: 30000,
-      allowances: 5000,
-      deductions: 2000,
-    },
-    {
-      id: 2,
-      month: 'November 2026',
-      basic: 30000,
-      allowances: 5000,
-      deductions: 2000,
-    },
-    {
-      id: 3,
-      month: 'October 2026',
-      basic: 30000,
-      allowances: 5000,
-      deductions: 2000,
-    },
-  ]
+  const [payslips, setPayslips] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [downloadingId, setDownloadingId] = useState(null)
 
-  const handlePrint = (slip) => {
-    const printWindow = window.open('', '_blank', 'width=800,height=700')
+  useEffect(() => {
+    const fetchPayslips = async () => {
+      setLoading(true)
+      setError('')
 
-    if (!printWindow) {
-      alert('Please allow pop-ups to print your payslip.')
+      const token = localStorage.getItem('accessToken')
+
+      if (!token) {
+        setError('Please log in again to view your payslips.')
+        setLoading(false)
+        return
+      }
+
+      try {
+        const response = await api.get('/payroll/my-payslips/', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        setPayslips(Array.isArray(response.data) ? response.data : [])
+      } catch (err) {
+        if (err.response?.status === 401) {
+          setError('Your session has expired. Please log in again.')
+        } else {
+          setError('Unable to load your payslips. Please try again.')
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPayslips()
+  }, [])
+
+  const handleDownload = async (slip) => {
+    const token = localStorage.getItem('accessToken')
+
+    if (!token) {
+      setError('Please log in again to download your payslip.')
       return
     }
 
-    const gross = slip.basic + slip.allowances
-    const net = gross - slip.deductions
+    setDownloadingId(slip.id)
 
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Payslip - ${slip.month}</title>
-          <style>
-            @page {
-              size: A4 portrait;
-              margin: 20mm;
-            }
+    try {
+      const response = await api.get(
+        `/payroll/my-payslips/${slip.id}/pdf/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          responseType: 'blob',
+        },
+      )
 
-            body {
-              font-family: Arial, sans-serif;
-              color: #1e293b;
-              padding: 20px;
-              line-height: 1.6;
-            }
+      const blobUrl = window.URL.createObjectURL(
+        new Blob([response.data], { type: 'application/pdf' }),
+      )
 
-            h1 {
-              text-align: center;
-              margin-bottom: 30px;
-            }
+      const link = document.createElement('a')
+      link.href = blobUrl
+      link.download = `payslip-${slip.employee_code}-${slip.pay_period_year}-${String(slip.pay_period_month).padStart(2, '0')}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(blobUrl)
+    } catch {
+      setError('Unable to download this payslip. Please try again.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
-            h2 {
-              border-bottom: 2px solid #2563eb;
-              padding-bottom: 10px;
-            }
-
-            .details {
-              margin-bottom: 25px;
-            }
-
-            .salary-row {
-              display: flex;
-              justify-content: space-between;
-              padding: 12px 0;
-              border-bottom: 1px solid #e2e8f0;
-            }
-
-            .net {
-              margin-top: 20px;
-              padding: 15px;
-              background: #eff6ff;
-              color: #1d4ed8;
-              font-size: 20px;
-              font-weight: bold;
-            }
-
-            .notice {
-              margin-top: 25px;
-              color: #92400e;
-              font-size: 13px;
-            }
-          </style>
-        </head>
-
-        <body>
-          <h1>Employee Payslip</h1>
-
-          <div class="details">
-            <p><strong>Employee:</strong> Rahul Kumar</p>
-            <p><strong>Employee ID:</strong> EMP001</p>
-            <p><strong>Department:</strong> IT</p>
-            <p><strong>Salary Period:</strong> ${slip.month}</p>
-          </div>
-
-          <h2>Salary Details</h2>
-
-          <div class="salary-row">
-            <span>Basic Salary</span>
-            <strong>${formatCurrency(slip.basic)}</strong>
-          </div>
-
-          <div class="salary-row">
-            <span>Allowances</span>
-            <strong>${formatCurrency(slip.allowances)}</strong>
-          </div>
-
-          <div class="salary-row">
-            <span>Gross Salary</span>
-            <strong>${formatCurrency(gross)}</strong>
-          </div>
-
-          <div class="salary-row">
-            <span>Deductions</span>
-            <strong>${formatCurrency(slip.deductions)}</strong>
-          </div>
-
-          <div class="net">
-            Net Salary: ${formatCurrency(net)}
-          </div>
-
-          <p class="notice">
-            Demo record — payment not verified.
-          </p>
-
-          <script>
-            window.onload = function () {
-              window.focus()
-              window.print()
-            }
-          </script>
-        </body>
-      </html>
-    `)
-
-    printWindow.document.close()
+  if (loading) {
+    return (
+      <div className="payslips-page" role="status">
+        <h1>My Payslips</h1>
+        <p>Loading your payslips...</p>
+      </div>
+    )
   }
 
   return (
     <div className="payslips-page">
       <h1>My Payslips</h1>
-      <p>View and print your monthly salary slips.</p>
+      <p>View and download your finalized monthly salary slips.</p>
 
-      <div className="payslips-demo-notice" role="status">
-        Demo data only — actual payment and downloadable PDF verification
-        is pending backend integration.
-      </div>
+      {error && <p role="alert">{error}</p>}
 
-      <div className="payslips-table-container">
-        <table className="payslips-table">
-          <thead>
-            <tr>
-              <th>Month</th>
-              <th>Basic Salary</th>
-              <th>Allowances</th>
-              <th>Gross Salary</th>
-              <th>Deductions</th>
-              <th>Net Salary</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+      {payslips.length === 0 ? (
+        <p role="status">
+          No finalized or paid payslips are available for your employee account yet.
+        </p>
+      ) : (
+        <div className="payslips-table-container">
+          <table className="payslips-table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Basic Salary</th>
+                <th>Allowances</th>
+                <th>Gross Salary</th>
+                <th>Deductions</th>
+                <th>Net Salary</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {payslips.map((slip) => {
-              const gross = slip.basic + slip.allowances
-              const net = gross - slip.deductions
-
-              return (
+            <tbody>
+              {payslips.map((slip) => (
                 <tr key={slip.id}>
-                  <td>{slip.month}</td>
-                  <td>{formatCurrency(slip.basic)}</td>
-                  <td>{formatCurrency(slip.allowances)}</td>
-                  <td>{formatCurrency(gross)}</td>
-                  <td>{formatCurrency(slip.deductions)}</td>
-                  <td>{formatCurrency(net)}</td>
+                  <td>{slip.month_label}</td>
+                  <td>{formatCurrency(slip.basic_salary, slip.currency)}</td>
+                  <td>{formatCurrency(slip.allowances, slip.currency)}</td>
+                  <td>{formatCurrency(slip.gross_salary, slip.currency)}</td>
+                  <td>{formatCurrency(slip.total_deductions, slip.currency)}</td>
+                  <td>{formatCurrency(slip.net_salary, slip.currency)}</td>
                   <td>
                     <span className="payslip-status">
-                      Demo — Unverified
+                      {slip.status}
                     </span>
                   </td>
                   <td>
                     <button
                       className="payslip-print-btn"
-                      onClick={() => handlePrint(slip)}
+                      onClick={() => handleDownload(slip)}
+                      disabled={downloadingId === slip.id}
                     >
-                      Print
+                      {downloadingId === slip.id ? 'Downloading...' : 'Download PDF'}
                     </button>
                   </td>
                 </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }
