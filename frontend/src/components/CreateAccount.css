@@ -1,12 +1,24 @@
 
 .create-account {
+  width: 100%;
   max-width: 550px;
   padding: 20px;
 }
 
 .create-account h1 {
   color: #503080;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
+}
+
+.account-demo-notice {
+  padding: 12px;
+  margin-bottom: 20px;
+  background: #fff7e6;
+  border: 1px solid #f0d59b;
+  border-radius: 7px;
+  color: #805b12;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .create-account form {
@@ -15,20 +27,21 @@
   gap: 18px;
 }
 
-.create-account form div {
+.create-account form > div {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .create-account label {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #444;
 }
 
 .create-account input,
 .create-account select {
+  box-sizing: border-box;
   width: 100%;
   padding: 13px;
   border: 1px solid #ccc;
@@ -37,7 +50,40 @@
   background: white;
 }
 
-.create-account button {
+.create-account input:focus,
+.create-account select:focus {
+  outline: none;
+  border-color: #503080;
+  box-shadow: 0 0 0 3px rgba(80, 48, 128, 0.12);
+}
+
+.create-account .password-input {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.create-account .password-toggle {
+  width: auto;
+  padding: 12px;
+  background: #eee8f7;
+  color: #503080;
+  border: 1px solid #d5c8e8;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.create-account .password-toggle:hover {
+  background: #ded2ef;
+}
+
+.create-account form > button {
   width: 100%;
   padding: 13px;
   background: #503080;
@@ -48,6 +94,36 @@
   cursor: pointer;
 }
 
-.create-account button:hover {
+.create-account form > button:hover {
   background: #7450ad;
+}
+
+.account-error,
+.account-success {
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.account-error {
+  color: #a32121;
+  background: #fff0f0;
+  border: 1px solid #efbaba;
+}
+
+.account-success {
+  color: #176b38;
+  background: #edfff2;
+  border: 1px solid #b6e3c4;
+}
+
+@media (max-width: 600px) {
+  .create-account {
+    padding: 12px;
+  }
+
+  .create-account h1 {
+    font-size: 24px;
+  }
 }

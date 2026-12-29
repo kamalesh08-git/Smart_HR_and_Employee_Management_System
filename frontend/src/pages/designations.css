@@ -1,4 +1,3 @@
-
 .designations-page {
   padding: 25px;
   width: 100%;
@@ -7,7 +6,7 @@
 
 .designations-page h1 {
   font-size: 26px;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   color: #222;
 }
 
@@ -17,11 +16,28 @@
   color: #333;
 }
 
+.designation-demo-notice {
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
 .designations-page form {
   display: flex;
+  align-items: center;
   gap: 12px;
   margin-bottom: 25px;
   flex-wrap: wrap;
+}
+
+.designations-page label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
 }
 
 .designations-page input {
@@ -32,6 +48,11 @@
   font-size: 14px;
 }
 
+.designations-page input:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
 .designations-page button {
   padding: 10px 16px;
   border: none;
@@ -40,9 +61,18 @@
   font-size: 14px;
 }
 
+.designations-page button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
 .designations-page form button {
   background-color: #2563eb;
   color: white;
+}
+
+.designations-page form button:hover {
+  background-color: #1d4ed8;
 }
 
 .designations-page table {
@@ -74,6 +104,27 @@
   color: white;
 }
 
+.designations-page td button:hover {
+  opacity: 0.85;
+}
+
+.designation-error {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+.designation-success {
+  color: #166534;
+  background: #dcfce7;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+
 @media (max-width: 600px) {
   .designations-page {
     padding: 12px;
@@ -85,10 +136,15 @@
   }
 
   .designations-page form {
+    align-items: stretch;
     flex-direction: column;
   }
 
   .designations-page input {
+    width: 100%;
+  }
+
+  .designations-page form button {
     width: 100%;
   }
 }

@@ -1,42 +1,92 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import RoleDashboard from "./components/RoleDashboard";
+import api from "./api";
 
 function App() {
 const [showPassword, setShowPassword] = useState(false);
 const [isLoggedIn, setIsLoggedIn] = useState(false);
 const [selectedRole, setSelectedRole] = useState("Admin");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+useEffect(() => {
+  const handleAuthLogout = () => {
+    setIsLoggedIn(false);
+    setSelectedRole("Admin");
+  };
 
-const handleSubmit = (e) => {
+  window.addEventListener("auth:logout", handleAuthLogout);
+
+  return () => {
+    window.removeEventListener("auth:logout", handleAuthLogout);
+  };
+}, []);
+
+const handleSubmit = async (e) => {
   e.preventDefault();
-  setIsLoggedIn(true);
+
+  try {
+    const response = await api.post("/auth/login/", {
+      email,
+      password,
+    });
+
+    localStorage.setItem("accessToken", response.data.access);
+    localStorage.setItem("refreshToken", response.data.refresh);
+
+    const roleMap = {
+      ADMIN: "Admin",
+      HR_MANAGER: "HR Manager",
+      EMPLOYEE: "Employee",
+    };
+
+    const userRole = roleMap[response.data.user.role];
+
+    if (!userRole) {
+      alert("Invalid user role received from server.");
+      return;
+    }
+
+    setSelectedRole(userRole);
+    setIsLoggedIn(true);
+  } catch (error) {
+    alert(
+      error.response?.data?.error?.message ||
+      "Login failed. Please check your email and password."
+    );
+  }
 };
 
 if (isLoggedIn) {
   return (
-    <>
-      <select
-        value={selectedRole}
-        onChange={(e) => setSelectedRole(e.target.value)}
-        style={{ position: "fixed", top: 10, right: 10, zIndex: 1000 }}
-      >
-        <option value="Admin">Admin</option>
-        <option value="HR Manager">HR Manager</option>
-        <option value="Employee">Employee</option>
-      </select>
-
-      <div>
-  
-
-  <RoleDashboard
+    <RoleDashboard
   role={selectedRole}
-  onLogout={() => {
+  onLogout={async () => {
+  const accessToken = localStorage.getItem("accessToken");
+  const refreshToken = localStorage.getItem("refreshToken");
+
+  try {
+    if (accessToken && refreshToken) {
+      await api.post(
+        "/auth/logout/",
+        { refresh: refreshToken },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+    }
+  } catch (error) {
+    console.error("Backend logout failed:", error);
+  } finally {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
     setIsLoggedIn(false);
     setSelectedRole("Admin");
-  }}
-/>
-</div>
-    </>
+  }
+}}
+    />
   );
 }
 return (
@@ -62,6 +112,8 @@ return (
               <input
                 type="email"
                 placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -73,6 +125,8 @@ return (
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
 
