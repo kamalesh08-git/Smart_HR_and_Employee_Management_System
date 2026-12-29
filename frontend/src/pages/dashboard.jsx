@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../api'
+import { downloadReport } from '../utils/downloadReport'
 import {
   BarChart,
   Bar,
@@ -88,84 +89,12 @@ if (error) {
   )
 }
 
-const downloadCSV = (reportType) => {
-  const reports = {
-    department: {
-      filename: 'department-report.csv',
-      rows: [
-        ['Department', 'Employee Count'],
-        ...realDepartmentData.map((item) => [
-          item.department,
-          item.employees,
-        ]),
-      ],
-    },
-    attendance: {
-      filename: 'attendance-report.csv',
-      rows: [
-        ['Date', 'Present', 'Absent'],
-        ...realAttendanceData.map((item) => [
-          item.date ?? item.day,
-          item.present,
-          item.absent,
-        ]),
-      ],
-    },
-    leave: {
-      filename: 'leave-report.csv',
-      rows: [
-        ['Status', 'Requests'],
-        ...realLeaveData.map((item) => [
-          item.status,
-          item.requests,
-        ]),
-      ],
-    },
-    payroll: {
-      filename: 'payroll-report.csv',
-      rows: [
-        ['Month', 'Year', 'Payroll Amount (INR)'],
-        ...realPayrollData.map((item) => [
-          item.month,
-          item.year,
-          item.amount,
-        ]),
-      ],
-    },
+const handleDownload = async (reportType) => {
+  try {
+    await downloadReport(reportType)
+  } catch {
+    alert('Unable to download the report. Please try again.')
   }
-
-  const report = reports[reportType]
-
-  if (!report) return
-
-  const escapeCSV = (value) => {
-    let text = String(value ?? '')
-
-    if (/^[\s]*[=+\-@]/.test(text)) {
-      text = `'${text}`
-    }
-
-    return `"${text.replace(/"/g, '""')}"`
-  }
-
-  const csvContent = report.rows
-    .map((row) => row.map(escapeCSV).join(','))
-    .join('\r\n')
-
-  const blob = new Blob([csvContent], {
-    type: 'text/csv;charset=utf-8;',
-  })
-
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-
-  link.href = url
-  link.download = report.filename
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-
-  URL.revokeObjectURL(url)
 }
 
   const isEmployee = role === 'Employee'
@@ -175,12 +104,25 @@ const downloadCSV = (reportType) => {
   const realPayrollData = dashboardData?.monthly_payroll_overview ?? []
 
    const filteredDepartmentData = realDepartmentData
-  const stats = isEmployee
-    ? [
-        { title: 'My Attendance', value: '22 Days' },
-        { title: 'My Leave Requests', value: '2' },
-        { title: 'My Leave Balance', value: '10 Days' },
-      ]
+const stats = isEmployee
+  ? [
+      {
+        title: 'My Attendance',
+        value: dashboardData?.my_attendance_days !== undefined
+          ? `${dashboardData.my_attendance_days} Days`
+          : '0 Days',
+      },
+      {
+        title: 'My Leave Requests',
+        value: dashboardData?.my_leave_requests ?? 0,
+      },
+      {
+        title: 'My Leave Balance',
+        value: dashboardData?.my_leave_balance !== undefined
+          ? `${dashboardData.my_leave_balance} Days`
+          : '0 Days',
+      },
+    ]
    : [
     { title: 'Total Employees', value: dashboardData?.total_employees ?? 0 },
     { title: 'Present Today', value: dashboardData?.present_today ?? 0 },
@@ -199,16 +141,16 @@ const downloadCSV = (reportType) => {
       
 {!isEmployee && (
   <div className="report-download">
-    <button type="button" onClick={() => downloadCSV('department')}>
+    <button type="button" onClick={() => handleDownload('departments')}>
       Download Department Report (CSV)
     </button>
-    <button type="button" onClick={() => downloadCSV('attendance')}>
+    <button type="button" onClick={() => handleDownload('attendance')}>
       Download Attendance Report (CSV)
     </button>
-    <button type="button" onClick={() => downloadCSV('leave')}>
+    <button type="button" onClick={() => handleDownload('leaves')}>
       Download Leave Report (CSV)
     </button>
-    <button type="button" onClick={() => downloadCSV('payroll')}>
+    <button type="button" onClick={() => handleDownload('payroll')}>
       Download Payroll Report (CSV)
     </button>
   </div>

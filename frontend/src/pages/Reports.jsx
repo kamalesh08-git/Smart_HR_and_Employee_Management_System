@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import './reports.css'
+import { downloadReport } from '../utils/downloadReport'
 
 function Reports() {
   const [reportType, setReportType] = useState('All')
@@ -84,9 +85,15 @@ function Reports() {
                   <td>
                     <button
                       type="button"
-                      onClick={() => window.print()}
+                      onClick={async () => {
+                        try {
+                          await downloadReport('employees')
+                        } catch {
+                          alert('Unable to download the report. Please try again.')
+                        }
+                      }}
                     >
-                      Print
+                      Download CSV
                     </button>
                   </td>
                 </tr>

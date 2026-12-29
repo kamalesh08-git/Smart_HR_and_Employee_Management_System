@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import RoleDashboard from "./components/RoleDashboard";
 import api from "./api";
@@ -9,6 +9,18 @@ const [isLoggedIn, setIsLoggedIn] = useState(false);
 const [selectedRole, setSelectedRole] = useState("Admin");
 const [email, setEmail] = useState("");
 const [password, setPassword] = useState("");
+useEffect(() => {
+  const handleAuthLogout = () => {
+    setIsLoggedIn(false);
+    setSelectedRole("Admin");
+  };
+
+  window.addEventListener("auth:logout", handleAuthLogout);
+
+  return () => {
+    window.removeEventListener("auth:logout", handleAuthLogout);
+  };
+}, []);
 
 const handleSubmit = async (e) => {
   e.preventDefault();
@@ -47,29 +59,34 @@ const handleSubmit = async (e) => {
 
 if (isLoggedIn) {
   return (
-    <>
-      <select
-        value={selectedRole}
-        onChange={(e) => setSelectedRole(e.target.value)}
-        style={{ position: "fixed", top: 10, right: 10, zIndex: 1000 }}
-      >
-        <option value="Admin">Admin</option>
-        <option value="HR Manager">HR Manager</option>
-        <option value="Employee">Employee</option>
-      </select>
-
-      <div>
-  
-
-  <RoleDashboard
+    <RoleDashboard
   role={selectedRole}
-  onLogout={() => {
+  onLogout={async () => {
+  const accessToken = localStorage.getItem("accessToken");
+  const refreshToken = localStorage.getItem("refreshToken");
+
+  try {
+    if (accessToken && refreshToken) {
+      await api.post(
+        "/auth/logout/",
+        { refresh: refreshToken },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+    }
+  } catch (error) {
+    console.error("Backend logout failed:", error);
+  } finally {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
     setIsLoggedIn(false);
     setSelectedRole("Admin");
-  }}
-/>
-</div>
-    </>
+  }
+}}
+    />
   );
 }
 return (
