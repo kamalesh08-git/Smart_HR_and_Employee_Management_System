@@ -1,19 +1,62 @@
-import { useState } from 'react'
+﻿import { useCallback, useEffect, useState } from 'react'
+import api from '../api'
 import './departments.css'
 
-const initialDepartments = [
-  { id: 1, name: 'IT' },
-  { id: 2, name: 'HR' },
-  { id: 3, name: 'Finance' },
-  { id: 4, name: 'Marketing' }
-]
+function getErrorMessage(error) {
+  return (
+    error.response?.data?.error?.message ||
+    error.response?.data?.detail ||
+    error.response?.data?.message ||
+    'Something went wrong. Please try again.'
+  )
+}
 
 function Departments() {
-  const [departments, setDepartments] = useState(initialDepartments)
+  const [departments, setDepartments] = useState([])
   const [departmentName, setDepartmentName] = useState('')
   const [editingId, setEditingId] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+
+  const getHeaders = () => {
+    const token = localStorage.getItem('accessToken')
+    return {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  }
+
+  const fetchDepartments = useCallback(async () => {
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await api.get('/departments/', getHeaders())
+      const data = response.data.results || response.data
+      setDepartments(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    api.get('/departments/', getHeaders())
+      .then((response) => {
+        const data = response.data.results || response.data
+        setDepartments(Array.isArray(data) ? data : [])
+      })
+      .catch((err) => {
+        setError(getErrorMessage(err))
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+  }, [])
 
   const resetForm = () => {
     setDepartmentName('')
@@ -22,7 +65,7 @@ function Departments() {
     setMessage('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const name = departmentName.trim()
@@ -35,40 +78,25 @@ function Departments() {
       return
     }
 
-    const alreadyExists = departments.some(
-      department =>
-        department.name.toLowerCase() === name.toLowerCase() &&
-        department.id !== editingId
-    )
+    setSaving(true)
 
-    if (alreadyExists) {
-      setError('This department already exists.')
-      return
+    try {
+      if (editingId === null) {
+        await api.post('/departments/', { name }, getHeaders())
+        setMessage('Department added successfully.')
+      } else {
+        await api.patch(`/departments/${editingId}/`, { name }, getHeaders())
+        setMessage('Department updated successfully.')
+      }
+
+      setDepartmentName('')
+      setEditingId(null)
+      await fetchDepartments()
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setSaving(false)
     }
-
-    if (editingId === null) {
-      const nextId = Math.max(0, ...departments.map(d => d.id)) + 1
-
-      setDepartments(previous => [
-        ...previous,
-        { id: nextId, name }
-      ])
-
-      setMessage('Department added in demo mode.')
-    } else {
-      setDepartments(previous =>
-        previous.map(department =>
-          department.id === editingId
-            ? { ...department, name }
-            : department
-        )
-      )
-
-      setMessage('Department updated in demo mode.')
-    }
-
-    setDepartmentName('')
-    setEditingId(null)
   }
 
   const handleEdit = (department) => {
@@ -78,29 +106,33 @@ function Departments() {
     setMessage('')
   }
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const confirmed = window.confirm(
       'Are you sure you want to delete this department?'
     )
 
-    if (confirmed) {
-      setDepartments(previous =>
-        previous.filter(department => department.id !== id)
-      )
+    if (!confirmed) return
 
-      resetForm()
-      setMessage('Department deleted in demo mode.')
+    setError('')
+    setMessage('')
+
+    try {
+      await api.delete(`/departments/${id}/`, getHeaders())
+      setMessage('Department deleted successfully.')
+
+      if (editingId === id) {
+        resetForm()
+      }
+
+      await fetchDepartments()
+    } catch (err) {
+      setError(getErrorMessage(err))
     }
   }
 
   return (
     <div className="departments-page">
       <h1>Department Management</h1>
-
-      <p className="department-demo-notice" role="status">
-        Demo data only — department changes are not saved to the database.
-        Backend API integration is pending.
-      </p>
 
       {error && (
         <p className="department-error" role="alert">
@@ -131,12 +163,16 @@ function Departments() {
           required
         />
 
-        <button type="submit">
-          {editingId === null ? 'Add Department' : 'Update Department'}
+        <button type="submit" disabled={saving}>
+          {saving
+            ? 'Saving...'
+            : editingId === null
+              ? 'Add Department'
+              : 'Update Department'}
         </button>
 
         {editingId !== null && (
-          <button type="button" onClick={resetForm}>
+          <button type="button" onClick={resetForm} disabled={saving}>
             Cancel
           </button>
         )}
@@ -144,7 +180,9 @@ function Departments() {
 
       <h2>Department List ({departments.length})</h2>
 
-      {departments.length === 0 ? (
+      {loading ? (
+        <p role="status">Loading departments...</p>
+      ) : departments.length === 0 ? (
         <p>No departments available.</p>
       ) : (
         <table>
@@ -157,9 +195,12 @@ function Departments() {
           </thead>
 
           <tbody>
-            {departments.map(department => (
+            {departments.map((department) => (
               <tr key={department.id}>
-                <td>DEPT{String(department.id).padStart(3, '0')}</td>
+                <td>
+                  {department.code ||
+                    `DEPT${String(department.id).padStart(3, '0')}`}
+                </td>
                 <td>{department.name}</td>
                 <td>
                   <button
@@ -187,4 +228,4 @@ function Departments() {
   )
 }
 
-export default Departments
+export default Departments;

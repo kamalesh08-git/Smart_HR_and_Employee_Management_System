@@ -1,46 +1,20 @@
-
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import api from "../api";
 import "./attendance.css";
 
 function Attendance({ role }) {
   const today = new Date().toLocaleDateString("en-CA");
+  const employeeView = role === "Employee";
 
-  const [attendance, setAttendance] = useState([
-    {
-      id: 1,
-      employee: "Employee 1",
-      date: "2026-12-17",
-      checkIn: "09:00 AM",
-      checkOut: "05:00 PM",
-      duration: "8h 00m",
-      status: "Present",
-    },
-    {
-      id: 2,
-      employee: "Employee 2",
-      date: "2026-12-17",
-      checkIn: "09:15 AM",
-      checkOut: "-",
-      duration: "In progress",
-      status: "Present",
-    },
-    {
-      id: 3,
-      employee: "Employee 3",
-      date: "2026-12-17",
-      checkIn: "-",
-      checkOut: "-",
-      duration: "-",
-      status: "Absent",
-    },
-  ]);
+  const [attendance, setAttendance] = useState([]);
+  const [summary, setSummary] = useState({
+    present: 0,
+    absent: 0,
+    total_records: 0,
+  });
 
-  const [checkInTime, setCheckInTime] = useState("");
-  const [checkOutTime, setCheckOutTime] = useState("");
-  const [checkInAt, setCheckInAt] = useState(null);
-  const [checkOutAt, setCheckOutAt] = useState(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
-
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -48,135 +22,132 @@ function Attendance({ role }) {
   const [filterDate, setFilterDate] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
 
-  const employeeView = role === "Employee";
+  const getAuthConfig = () => {
+    const token = localStorage.getItem("accessToken");
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000);
+    return {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+  };
 
-    return () => clearInterval(interval);
-  }, []);
+  const loadAttendance = useCallback(async () => {
+    try {
+      setLoading(true);
+      setErrorMessage("");
 
-  const formatTime = (date) =>
-    date.toLocaleTimeString([], {
+      const endpoint = employeeView
+        ? "/attendance/my-records/"
+        : "/attendance/";
+
+      const params = {};
+
+      if (filterDate) params.date = filterDate;
+      if (filterStatus !== "All") params.status = filterStatus;
+
+      if (!employeeView && search.trim()) {
+        params.search = search.trim();
+      }
+
+      const [attendanceResponse, summaryResponse] = await Promise.all([
+        api.get(endpoint, {
+          ...getAuthConfig(),
+          params,
+        }),
+        api.get("/attendance/summary/", {
+          ...getAuthConfig(),
+          params,
+        }),
+      ]);
+
+      const records = Array.isArray(attendanceResponse.data)
+        ? attendanceResponse.data
+        : attendanceResponse.data.results || [];
+
+      setAttendance(records);
+      setSummary(summaryResponse.data);
+    } catch (error) {
+      console.error("Attendance loading error:", error);
+
+      setErrorMessage(
+        error.response?.data?.detail ||
+          error.response?.data?.message ||
+          "Unable to load attendance records. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [employeeView, filterDate, filterStatus, search]);
+
+ useEffect(() => {
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  loadAttendance();
+}, [loadAttendance]);
+
+  const formatTime = (value) => {
+    if (!value) return "-";
+
+    return new Date(value).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
-
-  const formatDuration = (milliseconds) => {
-    const totalMinutes = Math.max(
-      0,
-      Math.floor(milliseconds / 60000)
-    );
-
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-
-    return `${hours}h ${String(minutes).padStart(2, "0")}m`;
   };
 
-  const workingDuration =
-    checkInAt
-      ? formatDuration(
-          (checkOutAt || currentTime).getTime() - checkInAt.getTime()
-        )
-      : "-";
+  const getTodayRecord = () =>
+    attendance.find((record) => record.date === today);
 
-  const handleCheckIn = () => {
-    if (checkInAt) {
-      setErrorMessage("You have already checked in today.");
+  const todayRecord = employeeView ? getTodayRecord() : null;
+
+  const handleAttendanceAction = async (action) => {
+    try {
+      setActionLoading(true);
       setSuccessMessage("");
-      return;
+      setErrorMessage("");
+
+      const endpoint =
+        action === "check-in"
+          ? "/attendance/check-in/"
+          : "/attendance/check-out/";
+
+      await api.post(endpoint, {}, getAuthConfig());
+
+      setSuccessMessage(
+        action === "check-in"
+          ? "Check-in successful!"
+          : "Check-out successful!"
+      );
+
+      await loadAttendance();
+    } catch (error) {
+      console.error("Attendance action error:", error);
+
+      setErrorMessage(
+        error.response?.data?.message ||
+          error.response?.data?.detail ||
+          "Attendance action failed. Please try again."
+      );
+    } finally {
+      setActionLoading(false);
     }
-
-    const now = new Date();
-    const time = formatTime(now);
-
-    setCheckInAt(now);
-    setCheckInTime(time);
-    setCheckOutTime("");
-    setCheckOutAt(null);
-    setCurrentTime(now);
-
-    setAttendance((previous) => [
-      {
-        id: Date.now(),
-        employee: "You",
-        date: today,
-        checkIn: time,
-        checkOut: "-",
-        duration: "In progress",
-        status: "Present",
-      },
-      ...previous,
-    ]);
-
-    setSuccessMessage("Check-in successful!");
-    setErrorMessage("");
   };
 
-  const handleCheckOut = () => {
-    if (!checkInAt) {
-      setErrorMessage("Please check in before checking out.");
-      setSuccessMessage("");
-      return;
-    }
+  const getStatus = (record) =>
+    record.status_display ||
+    record.status?.replaceAll("_", " ") ||
+    "-";
 
-    if (checkOutAt) {
-      setErrorMessage("You have already checked out today.");
-      setSuccessMessage("");
-      return;
-    }
+  const filteredAttendance = attendance.filter((record) => {
+    const employeeName = record.employee_name || "";
 
-    const now = new Date();
-    const time = formatTime(now);
-    const duration = formatDuration(now.getTime() - checkInAt.getTime());
+    const matchesSearch =
+      employeeName.toLowerCase().includes(search.toLowerCase()) ||
+      (record.employee_code || "")
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-    setCheckOutAt(now);
-    setCheckOutTime(time);
-    setCurrentTime(now);
-
-    setAttendance((previous) =>
-      previous.map((record) =>
-        record.employee === "You" && record.date === today
-          ? {
-              ...record,
-              checkOut: time,
-              duration,
-            }
-          : record
-      )
-    );
-
-    setSuccessMessage("Check-out successful!");
-    setErrorMessage("");
-  };
-
-  const roleAttendance = employeeView
-    ? attendance.filter((record) => record.employee === "You")
-    : attendance;
-
-  const filteredAttendance = roleAttendance.filter((record) => {
-    const matchesSearch = record.employee
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    const matchesDate = !filterDate || record.date === filterDate;
-
-    const matchesStatus =
-      filterStatus === "All" || record.status === filterStatus;
-
-    return matchesSearch && matchesDate && matchesStatus;
+    return employeeView || matchesSearch;
   });
-
-  const presentCount = roleAttendance.filter(
-    (record) => record.status === "Present"
-  ).length;
-
-  const absentCount = roleAttendance.filter(
-    (record) => record.status === "Absent"
-  ).length;
 
   return (
     <div className="attendance-page">
@@ -188,10 +159,6 @@ function Attendance({ role }) {
           : "Monitor and manage employee attendance records."}
       </p>
 
-      <p className="attendance-demo-notice">
-        Demo data only — backend API integration is pending.
-      </p>
-
       {employeeView && (
         <div className="attendance-card employee-attendance">
           <h3>Today's Attendance</h3>
@@ -201,15 +168,26 @@ function Attendance({ role }) {
           </p>
 
           <p>
-            Check In: <strong>{checkInTime || "Not checked in"}</strong>
+            Check In:{" "}
+            <strong>
+              {formatTime(todayRecord?.check_in_time) === "-"
+                ? "Not checked in"
+                : formatTime(todayRecord?.check_in_time)}
+            </strong>
           </p>
 
           <p>
-            Check Out: <strong>{checkOutTime || "Not checked out"}</strong>
+            Check Out:{" "}
+            <strong>
+              {formatTime(todayRecord?.check_out_time) === "-"
+                ? "Not checked out"
+                : formatTime(todayRecord?.check_out_time)}
+            </strong>
           </p>
 
           <p>
-            Working Duration: <strong>{workingDuration}</strong>
+            Working Duration:{" "}
+            <strong>{todayRecord?.duration || "-"}</strong>
           </p>
 
           {successMessage && (
@@ -225,13 +203,20 @@ function Attendance({ role }) {
           )}
 
           <div className="attendance-actions">
-            <button onClick={handleCheckIn} disabled={!!checkInAt}>
-              Check In
+            <button
+              onClick={() => handleAttendanceAction("check-in")}
+              disabled={actionLoading || !!todayRecord?.check_in_time}
+            >
+              {actionLoading ? "Please wait..." : "Check In"}
             </button>
 
             <button
-              onClick={handleCheckOut}
-              disabled={!checkInAt || !!checkOutAt}
+              onClick={() => handleAttendanceAction("check-out")}
+              disabled={
+                actionLoading ||
+                !todayRecord?.check_in_time ||
+                !!todayRecord?.check_out_time
+              }
             >
               Check Out
             </button>
@@ -239,20 +224,26 @@ function Attendance({ role }) {
         </div>
       )}
 
+      {!employeeView && errorMessage && (
+        <p className="attendance-error" role="alert">
+          {errorMessage}
+        </p>
+      )}
+
       <div className="attendance-summary">
         <div className="attendance-card">
           <h3>Present</h3>
-          <h2>{presentCount}</h2>
+          <h2>{summary.present ?? 0}</h2>
         </div>
 
         <div className="attendance-card">
           <h3>Absent</h3>
-          <h2>{absentCount}</h2>
+          <h2>{summary.absent ?? 0}</h2>
         </div>
 
         <div className="attendance-card">
           <h3>Total Records</h3>
-          <h2>{roleAttendance.length}</h2>
+          <h2>{summary.total_records ?? 0}</h2>
         </div>
       </div>
 
@@ -262,23 +253,27 @@ function Attendance({ role }) {
             type="text"
             placeholder="Search employee..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(event) => setSearch(event.target.value)}
           />
         )}
 
         <input
           type="date"
           value={filterDate}
-          onChange={(e) => setFilterDate(e.target.value)}
+          onChange={(event) => setFilterDate(event.target.value)}
         />
 
         <select
           value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
+          onChange={(event) => setFilterStatus(event.target.value)}
         >
           <option value="All">All Status</option>
           <option value="Present">Present</option>
           <option value="Absent">Absent</option>
+          <option value="Half Day">Half Day</option>
+          <option value="Late">Late</option>
+          <option value="On Leave">On Leave</option>
+          <option value="Holiday">Holiday</option>
         </select>
       </div>
 
@@ -296,27 +291,38 @@ function Attendance({ role }) {
           </thead>
 
           <tbody>
-            {filteredAttendance.length > 0 ? (
-              filteredAttendance.map((record) => (
-                <tr key={record.id}>
-                  {!employeeView && <td>{record.employee}</td>}
-                  <td>{record.date}</td>
-                  <td>{record.checkIn}</td>
-                  <td>{record.checkOut}</td>
-                  <td>
-                    {record.employee === "You"
-                      ? workingDuration
-                      : record.duration}
-                  </td>
-                  <td>
-                    <span
-                      className={`attendance-status ${record.status.toLowerCase()}`}
-                    >
-                      {record.status}
-                    </span>
-                  </td>
-                </tr>
-              ))
+            {loading ? (
+              <tr>
+                <td colSpan={employeeView ? 5 : 6}>
+                  Loading attendance records...
+                </td>
+              </tr>
+            ) : filteredAttendance.length > 0 ? (
+              filteredAttendance.map((record) => {
+                const status = getStatus(record);
+                const statusClass = record.status
+                  ?.toLowerCase()
+                  .replaceAll("_", "-");
+
+                return (
+                  <tr key={record.id}>
+                    {!employeeView && (
+                      <td>{record.employee_name || "-"}</td>
+                    )}
+                    <td>{record.date}</td>
+                    <td>{formatTime(record.check_in_time)}</td>
+                    <td>{formatTime(record.check_out_time)}</td>
+                    <td>{record.duration || "-"}</td>
+                    <td>
+                      <span
+                        className={`attendance-status ${statusClass}`}
+                      >
+                        {status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
                 <td colSpan={employeeView ? 5 : 6}>
