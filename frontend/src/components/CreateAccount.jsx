@@ -1,27 +1,31 @@
-
 import { useState } from "react";
+import api from "../api";
 import "./CreateAccount.css";
 
 function CreateAccount() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Employee");
+  const [role, setRole] = useState("EMPLOYEE");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
     setError("");
 
-    if (name.trim().length < 3) {
+    const trimmedName = name.trim();
+    const nameParts = trimmedName.split(/\s+/);
+
+    if (trimmedName.length < 3) {
       setError("Please enter a valid full name (at least 3 characters).");
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -31,23 +35,71 @@ function CreateAccount() {
       return;
     }
 
-    setMessage(
-      "Demo validation successful. This account has not been saved because backend integration is pending."
-    );
+    const token = localStorage.getItem("accessToken");
 
-    setName("");
-    setEmail("");
-    setPassword("");
-    setRole("Employee");
+    if (!token) {
+      setError("Your session has expired. Please log in again.");
+      return;
+    }
+
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(" ");
+
+    setLoading(true);
+
+    try {
+      await api.post(
+        "/users/",
+        {
+          first_name: firstName,
+          last_name: lastName,
+          email: email.trim().toLowerCase(),
+          password,
+          role,
+          is_active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setMessage("User account created successfully.");
+
+      setName("");
+      setEmail("");
+      setPassword("");
+      setRole("EMPLOYEE");
+      setShowPassword(false);
+    } catch (err) {
+      const responseData = err.response?.data;
+
+      if (responseData && typeof responseData === "object") {
+        const messages = Object.entries(responseData)
+          .map(([field, value]) => {
+            const detail = Array.isArray(value)
+              ? value.join(" ")
+              : typeof value === "string"
+                ? value
+                : JSON.stringify(value);
+
+            return `${field}: ${detail}`;
+          })
+          .join(" ");
+
+        setError(messages || "Unable to create account.");
+      } else {
+        setError("Unable to create account. Please check your connection and try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="create-account">
       <h1>Create New Account</h1>
-
-      <p className="account-demo-notice">
-        Demo mode only — account creation will be available after backend API integration.
-      </p>
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -105,8 +157,8 @@ function CreateAccount() {
             value={role}
             onChange={(e) => setRole(e.target.value)}
           >
-            <option value="Employee">Employee</option>
-            <option value="HR Manager">HR Manager</option>
+            <option value="EMPLOYEE">Employee</option>
+            <option value="HR_MANAGER">HR Manager</option>
           </select>
         </div>
 
@@ -122,7 +174,9 @@ function CreateAccount() {
           </p>
         )}
 
-        <button type="submit">Create Account</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating Account..." : "Create Account"}
+        </button>
       </form>
     </div>
   );
