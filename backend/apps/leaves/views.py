@@ -13,6 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
 from apps.audit_logs.models import AuditLog
 from apps.audit_logs.services import record_audit_log
 from apps.core.permissions import IsAdminOrHRManager
@@ -145,6 +146,30 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
             qs = qs.filter(status__iexact=status_filter.strip())
 
         return qs
+
+    def perform_create(self, serializer):
+        """Create a leave request and notify active HR and Admin users."""
+        employee = Employee.objects.get(user=self.request.user)
+        leave_request = serializer.save(employee=employee)
+
+        recipients = User.objects.filter(
+            role__in=[User.Role.ADMIN, User.Role.HR_MANAGER],
+            is_active=True,
+        )
+
+        for recipient in recipients:
+            create_notification(
+                recipient=recipient,
+                title="New Leave Request",
+                message=(
+                    f"{employee.full_name} ({employee.employee_code}) "
+                    f"submitted a {leave_request.leave_type.name} request "
+                    f"from {leave_request.start_date} to {leave_request.end_date}."
+                ),
+                notification_type=Notification.NotificationType.LEAVE,
+                reference_type="LeaveRequest",
+                reference_id=leave_request.pk,
+            )
 
     @extend_schema(summary="Approve a pending leave request atomically", request=LeaveApproveSerializer, tags=["Leaves"])
     @action(detail=True, methods=["post"], url_path="approve")
