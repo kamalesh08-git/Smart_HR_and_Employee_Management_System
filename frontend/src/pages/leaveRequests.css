@@ -157,3 +157,7 @@
     font-size: 22px;
   }
 }
+.leave-error {
+  color: #b91c1c;
+  padding: 10px 0;
+}
